@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ColonyHistory_Undated>Date unknown</ColonyHistory_Undated>
+  <ColonyHistory_Research>Researched {0}</ColonyHistory_Research>
+  <ColonyHistory_ResearchBy>{1} finished researching {0}</ColonyHistory_ResearchBy>
+  <ColonyHistory_Era>The colony entered the {0} era</ColonyHistory_Era>
+  <ColonyHistory_Death>{0} died</ColonyHistory_Death>
+  <ColonyHistory_DeathCause>{0} died ({1})</ColonyHistory_DeathCause>
+  <ColonyHistory_Arrival_Founder>{0} founded the colony</ColonyHistory_Arrival_Founder>
+  <ColonyHistory_Arrival_Joined>{0} joined the colony</ColonyHistory_Arrival_Joined>
+  <ColonyHistory_Arrival_Recruited>{0} was recruited by {1}</ColonyHistory_Arrival_Recruited>
+  <ColonyHistory_Arrival_Born>{0} was born</ColonyHistory_Arrival_Born>
+  <ColonyHistory_Arrival_Arrived>{0} arrived in the colony</ColonyHistory_Arrival_Arrived>
+  <ColonyHistory_Departure_Left>{0} left the colony</ColonyHistory_Departure_Left>
+  <ColonyHistory_Departure_Banished>{0} was banished</ColonyHistory_Departure_Banished>
+  <ColonyHistory_Departure_Kidnapped>{0} was kidnapped</ColonyHistory_Departure_Kidnapped>
+  <ColonyHistory_Relationship_Spouse>{0} and {1} married</ColonyHistory_Relationship_Spouse>
+  <ColonyHistory_Relationship_Fiance>{0} and {1} got engaged</ColonyHistory_Relationship_Fiance>
+  <ColonyHistory_Relationship_Bond>{0} bonded with {1}</ColonyHistory_Relationship_Bond>
+  <ColonyHistory_Settlement_Founded>{0} was founded</ColonyHistory_Settlement_Founded>
+  <ColonyHistory_Settlement_Settled>A new settlement, {0}, was founded</ColonyHistory_Settlement_Settled>
+  <ColonyHistory_Settlement_Abandoned>{0} was abandoned</ColonyHistory_Settlement_Abandoned>
+  <ColonyHistory_Settlement_LeftByGravship>The colony left {0} by gravship</ColonyHistory_Settlement_LeftByGravship>
+</LanguageData>

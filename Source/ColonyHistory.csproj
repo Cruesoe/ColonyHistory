@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>ColonyHistory</RootNamespace>
+    <AssemblyName>ColonyHistory</AssemblyName>
+    <Nullable>enable</Nullable>
+    <UnityModules>CoreModule</UnityModules>
+  </PropertyGroup>
+
+</Project>
