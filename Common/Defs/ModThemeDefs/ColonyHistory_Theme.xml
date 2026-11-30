@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- The history reads these colors by category name. -->
+  <UIRethemed.Core.ModThemeDef>
+    <defName>ColonyHistory_Theme</defName>
+    <label>colony history</label>
+    <description>The chronicle tab and the ending screens.</description>
+    <mod>cruesoe.colonyhistory</mod>
+    <icon>scroll</icon>
+    <order>320</order>
+    <colors>
+      <li>
+        <key>Letter</key>
+        <label>letters</label>
+        <description>Letter entries without a color of their own.</description>
+        <group>Categories</group>
+        <color>Gray</color>
+      </li>
+      <li>
+        <key>Message</key>
+        <label>messages</label>
+        <description>Message entries.</description>
+        <group>Categories</group>
+        <color>Gray</color>
+      </li>
+      <li>
+        <key>Research</key>
+        <label>research</label>
+        <description>Finished research.</description>
+        <group>Categories</group>
+        <color>Blue</color>
+      </li>
+      <li>
+        <key>Era</key>
+        <label>eras</label>
+        <description>Tech levels reached.</description>
+        <group>Categories</group>
+        <color>Yellow</color>
+      </li>
+      <li>
+        <key>Death</key>
+        <label>deaths</label>
+        <description>Colonists who died.</description>
+        <group>Categories</group>
+        <color>Red</color>
+      </li>
+      <li>
+        <key>Arrival</key>
+        <label>arrivals</label>
+        <description>Founders, recruits, joiners and births.</description>
+        <group>Categories</group>
+        <color>Green</color>
+      </li>
+      <li>
+        <key>Departure</key>
+        <label>departures</label>
+        <description>Colonists who left, were banished or were kidnapped.</description>
+        <group>Categories</group>
+        <color>D08A3A</color>
+      </li>
+      <li>
+        <key>Relationship</key>
+        <label>relationships</label>
+        <description>Marriages, engagements and bonds.</description>
+        <group>Categories</group>
+        <color>D66BA0</color>
+      </li>
+      <li>
+        <key>Settlement</key>
+        <label>settlements</label>
+        <description>Settlements founded and left.</description>
+        <group>Categories</group>
+        <color>6FB3A8</color>
+      </li>
+      <li>
+        <key>Raid</key>
+        <label>raids</label>
+        <description>Enemy raids.</description>
+        <group>Categories</group>
+        <color>C0563B</color>
+      </li>
+      <li>
+        <key>Milestone</key>
+        <label>milestones</label>
+        <description>Wealth and population reached.</description>
+        <group>Categories</group>
+        <color>C9A227</color>
+      </li>
+      <li>
+        <key>Ending</key>
+        <label>endings</label>
+        <description>Victories and the colony's falls.</description>
+        <group>Categories</group>
+        <color>TitleAccent</color>
+      </li>
+    </colors>
+  </UIRethemed.Core.ModThemeDef>
+</Defs>

@@ -21,4 +21,162 @@
   <ColonyHistory_Settlement_Settled>A new settlement, {0}, was founded</ColonyHistory_Settlement_Settled>
   <ColonyHistory_Settlement_Abandoned>{0} was abandoned</ColonyHistory_Settlement_Abandoned>
   <ColonyHistory_Settlement_LeftByGravship>The colony left {0} by gravship</ColonyHistory_Settlement_LeftByGravship>
+  <ColonyHistory_Raid>{0} raided the colony</ColonyHistory_Raid>
+  <ColonyHistory_RaidUnknown>The colony was raided</ColonyHistory_RaidUnknown>
+  <ColonyHistory_RaidPoints>Raid strength: {0} points</ColonyHistory_RaidPoints>
+  <ColonyHistory_RaidTarget>Attacked: {0}</ColonyHistory_RaidTarget>
+  <ColonyHistory_Milestone_Wealth>The colony's wealth passed {0}</ColonyHistory_Milestone_Wealth>
+  <ColonyHistory_Milestone_Population>The colony grew to {0} colonists</ColonyHistory_Milestone_Population>
+  <ColonyHistory_Ending_ColonyLost>The colony was lost</ColonyHistory_Ending_ColonyLost>
+  <ColonyHistory_Ending_Ship>The colony's ship launched for the stars</ColonyHistory_Ending_Ship>
+  <ColonyHistory_Ending_RoyalAscent>The colony's royals ascended to the Empire</ColonyHistory_Ending_RoyalAscent>
+  <ColonyHistory_Ending_Archonexus>The colony invoked the archonexus</ColonyHistory_Ending_Archonexus>
+  <ColonyHistory_Ending_CerebrexScavenged>The cerebrex core was scavenged</ColonyHistory_Ending_CerebrexScavenged>
+  <ColonyHistory_Ending_CerebrexDestroyed>The cerebrex core was destroyed</ColonyHistory_Ending_CerebrexDestroyed>
+  <ColonyHistory_Ending_VoidEmbraced>The colony embraced the void</ColonyHistory_Ending_VoidEmbraced>
+  <ColonyHistory_Ending_VoidDisrupted>The colony disrupted the void link</ColonyHistory_Ending_VoidDisrupted>
+  <ColonyHistory_Ending_Victory>The colony won</ColonyHistory_Ending_Victory>
+  <ColonyHistory_Involved>Involved: {0}</ColonyHistory_Involved>
+  <ColonyHistory_ReconstructedTip>Filled in from the save when Colony History was added, so its date may be estimated or unknown.</ColonyHistory_ReconstructedTip>
+  <ColonyHistory_QuadrumHeader>{0}, {1}</ColonyHistory_QuadrumHeader>
+
+  <ColonyHistory_Category_Letter>Letters</ColonyHistory_Category_Letter>
+  <ColonyHistory_Category_LetterTip>Every letter the colony received, kept even after the game drops it from the History tab.</ColonyHistory_Category_LetterTip>
+  <ColonyHistory_Category_Message>Messages</ColonyHistory_Category_Message>
+  <ColonyHistory_Category_MessageTip>Messages the game keeps in its history.</ColonyHistory_Category_MessageTip>
+  <ColonyHistory_Category_Research>Research</ColonyHistory_Category_Research>
+  <ColonyHistory_Category_ResearchTip>Finished research projects and who finished them.</ColonyHistory_Category_ResearchTip>
+  <ColonyHistory_Category_Era>Eras</ColonyHistory_Category_Era>
+  <ColonyHistory_Category_EraTip>Each tech level the colony reached.</ColonyHistory_Category_EraTip>
+  <ColonyHistory_Category_Death>Deaths</ColonyHistory_Category_Death>
+  <ColonyHistory_Category_DeathTip>Colonists who died, and what killed them.</ColonyHistory_Category_DeathTip>
+  <ColonyHistory_Category_Arrival>Arrivals</ColonyHistory_Category_Arrival>
+  <ColonyHistory_Category_ArrivalTip>Founders, recruits, joiners and births.</ColonyHistory_Category_ArrivalTip>
+  <ColonyHistory_Category_Departure>Departures</ColonyHistory_Category_Departure>
+  <ColonyHistory_Category_DepartureTip>Colonists who left, were banished or were kidnapped.</ColonyHistory_Category_DepartureTip>
+  <ColonyHistory_Category_Relationship>Relationships</ColonyHistory_Category_Relationship>
+  <ColonyHistory_Category_RelationshipTip>Marriages, engagements and animal bonds.</ColonyHistory_Category_RelationshipTip>
+  <ColonyHistory_Category_Settlement>Settlements</ColonyHistory_Category_Settlement>
+  <ColonyHistory_Category_SettlementTip>Settlements founded, abandoned or left by gravship.</ColonyHistory_Category_SettlementTip>
+  <ColonyHistory_Category_Raid>Raids</ColonyHistory_Category_Raid>
+  <ColonyHistory_Category_RaidTip>Enemy raids on the colony's homes, with their strength.</ColonyHistory_Category_RaidTip>
+  <ColonyHistory_Category_Milestone>Milestones</ColonyHistory_Category_Milestone>
+  <ColonyHistory_Category_MilestoneTip>Wealth and population the colony reached: wealth of 10,000, 25,000, 50,000, 100,000, 250,000, 500,000 and 1,000,000, and 5, 10, 15, 20, 30, 50, 75 and 100 colonists.</ColonyHistory_Category_MilestoneTip>
+  <ColonyHistory_Category_Ending>Endings</ColonyHistory_Category_Ending>
+  <ColonyHistory_Category_EndingTip>Victories and the colony's falls.</ColonyHistory_Category_EndingTip>
+
+  <ColonyHistory_Failed>The history couldn't be shown. Reload it from UI Rethemed - Core's settings.</ColonyHistory_Failed>
+  <ColonyHistory_Empty>Nothing to show.</ColonyHistory_Empty>
+  <ColonyHistory_Search>Search</ColonyHistory_Search>
+  <ColonyHistory_SearchHint>Search the history...</ColonyHistory_SearchHint>
+  <ColonyHistory_SearchTip>Shows only entries whose text, people or letter mention what you type.</ColonyHistory_SearchTip>
+  <ColonyHistory_SearchFound>{0} found</ColonyHistory_SearchFound>
+  <ColonyHistory_Filters>Filters</ColonyHistory_Filters>
+  <ColonyHistory_Show>Show</ColonyHistory_Show>
+  <ColonyHistory_All>All</ColonyHistory_All>
+  <ColonyHistory_None>None</ColonyHistory_None>
+  <ColonyHistory_Colonist>Colonist</ColonyHistory_Colonist>
+  <ColonyHistory_Everyone>Everyone</ColonyHistory_Everyone>
+  <ColonyHistory_ColonistTip>Show only the entries about one colonist.</ColonyHistory_ColonistTip>
+  <ColonyHistory_Eras>Eras</ColonyHistory_Eras>
+  <ColonyHistory_EraTip>How long the colony spent in this era. Click to show only what happened in it.</ColonyHistory_EraTip>
+  <ColonyHistory_NewestFirst>Newest first</ColonyHistory_NewestFirst>
+  <ColonyHistory_OldestFirst>Oldest first</ColonyHistory_OldestFirst>
+  <ColonyHistory_SortTip>Click to reverse the order.</ColonyHistory_SortTip>
+  <ColonyHistory_Stat_Entries>Entries</ColonyHistory_Stat_Entries>
+  <ColonyHistory_Stat_EntriesTip>Entries shown with the current filters.</ColonyHistory_Stat_EntriesTip>
+
+  <ColonyHistory_Heading_ColonyLost>The colony is gone.</ColonyHistory_Heading_ColonyLost>
+  <ColonyHistory_Heading_Ship>The ship has launched.</ColonyHistory_Heading_Ship>
+  <ColonyHistory_Heading_RoyalAscent>The royals have ascended.</ColonyHistory_Heading_RoyalAscent>
+  <ColonyHistory_Heading_Archonexus>The archonexus is invoked.</ColonyHistory_Heading_Archonexus>
+  <ColonyHistory_Heading_CerebrexScavenged>The cerebrex core is scavenged.</ColonyHistory_Heading_CerebrexScavenged>
+  <ColonyHistory_Heading_CerebrexDestroyed>The cerebrex core is destroyed.</ColonyHistory_Heading_CerebrexDestroyed>
+  <ColonyHistory_Heading_VoidEmbraced>The void is embraced.</ColonyHistory_Heading_VoidEmbraced>
+  <ColonyHistory_Heading_VoidDisrupted>The void link is broken.</ColonyHistory_Heading_VoidDisrupted>
+  <ColonyHistory_Heading_Victory>Victory.</ColonyHistory_Heading_Victory>
+  <ColonyHistory_UnnamedColony>The colony</ColonyHistory_UnnamedColony>
+  <ColonyHistory_Lasted>Lasted {0}, until {1}.</ColonyHistory_Lasted>
+  <ColonyHistory_EveryoneGone>Everyone is dead, kidnapped or gone. The story of this place is over.</ColonyHistory_EveryoneGone>
+  <ColonyHistory_PreviewSubtitle>A preview: the colony goes on.</ColonyHistory_PreviewSubtitle>
+  <ColonyHistory_WealthWithPeak>{0} (peak {1})</ColonyHistory_WealthWithPeak>
+  <ColonyHistory_Stat_Lasted>Lasted</ColonyHistory_Stat_Lasted>
+  <ColonyHistory_Stat_LastedTip>How long the colony lasted.</ColonyHistory_Stat_LastedTip>
+  <ColonyHistory_Stat_Wealth>Wealth</ColonyHistory_Stat_Wealth>
+  <ColonyHistory_Stat_WealthTip>The colony's wealth at the end, and its highest.</ColonyHistory_Stat_WealthTip>
+  <ColonyHistory_Stat_PeakColonists>Most colonists</ColonyHistory_Stat_PeakColonists>
+  <ColonyHistory_Stat_PeakColonistsTip>The most colonists the colony had at once.</ColonyHistory_Stat_PeakColonistsTip>
+  <ColonyHistory_Stat_Raids>Raids</ColonyHistory_Stat_Raids>
+  <ColonyHistory_Stat_RaidsTip>Enemy raids the colony faced.</ColonyHistory_Stat_RaidsTip>
+  <ColonyHistory_Stat_Deaths>Deaths</ColonyHistory_Stat_Deaths>
+  <ColonyHistory_Stat_DeathsTip>Colonists who died.</ColonyHistory_Stat_DeathsTip>
+  <ColonyHistory_Stat_Research>Research</ColonyHistory_Stat_Research>
+  <ColonyHistory_Stat_ResearchTip>Research projects finished.</ColonyHistory_Stat_ResearchTip>
+  <ColonyHistory_Stat_Settlements>Settlements</ColonyHistory_Stat_Settlements>
+  <ColonyHistory_Stat_SettlementsTip>Settlements the colony founded.</ColonyHistory_Stat_SettlementsTip>
+  <ColonyHistory_Score>Score</ColonyHistory_Score>
+  <ColonyHistory_Score_Base>Victory</ColonyHistory_Score_Base>
+  <ColonyHistory_Score_Speed>Speed ({0} years)</ColonyHistory_Score_Speed>
+  <ColonyHistory_Score_Survivors>Survivors ({0})</ColonyHistory_Score_Survivors>
+  <ColonyHistory_Score_Deaths>Deaths ({0})</ColonyHistory_Score_Deaths>
+  <ColonyHistory_Score_Difficulty>Difficulty: {0}</ColonyHistory_Score_Difficulty>
+  <ColonyHistory_Score_Storyteller>Storyteller: {0}</ColonyHistory_Score_Storyteller>
+  <ColonyHistory_Score_Commitment>Commitment mode</ColonyHistory_Score_Commitment>
+  <ColonyHistory_Page_Story>Story</ColonyHistory_Page_Story>
+  <ColonyHistory_Page_StoryTip>The colony's eras and the moments that shaped it.</ColonyHistory_Page_StoryTip>
+  <ColonyHistory_Page_Colonists>Colonists ({0})</ColonyHistory_Page_Colonists>
+  <ColonyHistory_Page_ColonistsTip>Everyone who lived in the colony. Click one to read their story.</ColonyHistory_Page_ColonistsTip>
+  <ColonyHistory_Page_Timeline>Timeline</ColonyHistory_Page_Timeline>
+  <ColonyHistory_Page_TimelineTip>Everything the colony's history recorded, from the start.</ColonyHistory_Page_TimelineTip>
+  <ColonyHistory_NoMoments>No moments were recorded.</ColonyHistory_NoMoments>
+  <ColonyHistory_NoColonists>No colonists could be remembered.</ColonyHistory_NoColonists>
+  <ColonyHistory_Moment_Founded>The beginning</ColonyHistory_Moment_Founded>
+  <ColonyHistory_Moment_FirstLoss>First loss</ColonyHistory_Moment_FirstLoss>
+  <ColonyHistory_Moment_BiggestRaid>Biggest raid</ColonyHistory_Moment_BiggestRaid>
+  <ColonyHistory_Moment_NewEra>A new era</ColonyHistory_Moment_NewEra>
+  <ColonyHistory_Moment_Marriage>A wedding</ColonyHistory_Moment_Marriage>
+  <ColonyHistory_Moment_NewHome>A new home</ColonyHistory_Moment_NewHome>
+  <ColonyHistory_Moment_Wealthiest>At its richest</ColonyHistory_Moment_Wealthiest>
+  <ColonyHistory_Moment_Largest>At its largest</ColonyHistory_Moment_Largest>
+  <ColonyHistory_Moment_LastDays>The last days</ColonyHistory_Moment_LastDays>
+  <ColonyHistory_Moment_Final>The final days</ColonyHistory_Moment_Final>
+  <ColonyHistory_Moment_Ending>The end</ColonyHistory_Moment_Ending>
+  <ColonyHistory_Button_Credits>Watch the credits</ColonyHistory_Button_Credits>
+  <ColonyHistory_Button_KeepPlaying>Keep playing</ColonyHistory_Button_KeepPlaying>
+  <ColonyHistory_Status_Dead>Dead</ColonyHistory_Status_Dead>
+  <ColonyHistory_Status_DiedOf>Died: {0}</ColonyHistory_Status_DiedOf>
+  <ColonyHistory_Status_Kidnapped>Kidnapped</ColonyHistory_Status_Kidnapped>
+  <ColonyHistory_Status_Missing>Missing</ColonyHistory_Status_Missing>
+  <ColonyHistory_Status_Away>Away from the colony</ColonyHistory_Status_Away>
+  <ColonyHistory_Status_Survived>Survived</ColonyHistory_Status_Survived>
+  <ColonyHistory_Age>{1}, {0} years old</ColonyHistory_Age>
+  <ColonyHistory_AgeOnly>{0} years old</ColonyHistory_AgeOnly>
+  <ColonyHistory_Chronological>(chronological age {0})</ColonyHistory_Chronological>
+  <ColonyHistory_TimeInColony>{0} in the colony</ColonyHistory_TimeInColony>
+  <ColonyHistory_Died>Died {0}</ColonyHistory_Died>
+  <ColonyHistory_DiedOf>Died {0}: {1}</ColonyHistory_DiedOf>
+  <ColonyHistory_Childhood>Childhood</ColonyHistory_Childhood>
+  <ColonyHistory_Adulthood>Adulthood</ColonyHistory_Adulthood>
+  <ColonyHistory_Section_Backstory>Backstory</ColonyHistory_Section_Backstory>
+  <ColonyHistory_Section_Traits>Traits</ColonyHistory_Section_Traits>
+  <ColonyHistory_Section_Skills>Skills</ColonyHistory_Section_Skills>
+  <ColonyHistory_Section_Relations>Relationships</ColonyHistory_Section_Relations>
+  <ColonyHistory_Section_Deeds>Deeds</ColonyHistory_Section_Deeds>
+  <ColonyHistory_Section_TheirStory>Their story</ColonyHistory_Section_TheirStory>
+  <ColonyHistory_NoPersonalEntries>Nothing was recorded about them.</ColonyHistory_NoPersonalEntries>
+
+  <ColonyHistory_Settings_TabName>chronicle</ColonyHistory_Settings_TabName>
+  <ColonyHistory_Settings_Window>Window</ColonyHistory_Settings_Window>
+  <ColonyHistory_Settings_Endings>Ending screens</ColonyHistory_Settings_Endings>
+  <ColonyHistory_Settings_EndingsBoth>Game over and victory</ColonyHistory_Settings_EndingsBoth>
+  <ColonyHistory_Settings_EndingsGameOver>Game over only</ColonyHistory_Settings_EndingsGameOver>
+  <ColonyHistory_Settings_EndingsVictory>Victory only</ColonyHistory_Settings_EndingsVictory>
+  <ColonyHistory_Settings_EndingsNeither>Vanilla letter and credits</ColonyHistory_Settings_EndingsNeither>
+  <ColonyHistory_Settings_GameOver>Game-over screen</ColonyHistory_Settings_GameOver>
+  <ColonyHistory_Settings_GameOverTip>When the colony is lost, fade to the colony's story instead of the game-over letter. The letter's choices are on the screen.</ColonyHistory_Settings_GameOverTip>
+  <ColonyHistory_Settings_Victory>Victory screen</ColonyHistory_Settings_Victory>
+  <ColonyHistory_Settings_VictoryTip>On a victory, show the colony's story and score before the credits. The credits are a button on the screen. The ending and score are recorded either way.</ColonyHistory_Settings_VictoryTip>
+  <ColonyHistory_Settings_Reset>Reset</ColonyHistory_Settings_Reset>
+  <ColonyHistory_Settings_ResetTip>Back to the usual settings.</ColonyHistory_Settings_ResetTip>
+  <ColonyHistory_Settings_ResetNothing>Already at the usual settings.</ColonyHistory_Settings_ResetNothing>
 </LanguageData>

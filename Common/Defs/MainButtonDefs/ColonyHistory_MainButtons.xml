@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <MainButtonDef>
+    <defName>ColonyHistory_Chronicle</defName>
+    <label>chronicle</label>
+    <description>The colony's whole history, from its founding: letters, research, eras, arrivals and departures, deaths, raids, marriages, settlements and milestones, filtered by category, colonist or era.</description>
+    <tabWindowClass>ColonyHistory.Views.MainTabWindow_ColonyHistory</tabWindowClass>
+    <order>85</order>
+    <closesWorldView>true</closesWorldView>
+  </MainButtonDef>
+</Defs>

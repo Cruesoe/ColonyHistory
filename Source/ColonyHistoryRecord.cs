@@ -16,6 +16,7 @@ public partial class ColonyHistoryRecord : GameComponent
     private HashSet<string> knownMembers = new();
     private TechLevel lastEra = TechLevel.Undefined;
     private bool initialized;
+    private VictoryScore? victory;
 
     public ColonyHistoryRecord(Game game)
     {
@@ -37,6 +38,17 @@ public partial class ColonyHistoryRecord : GameComponent
 
     public List<HistoryEntry> EntriesForReading => entries;
 
+    public static void ClearCache()
+    {
+        cachedGame = null;
+        cached = null;
+    }
+
+    // Fixed at the first victory and never changed after
+    public VictoryScore? Victory => victory;
+
+    public void SetVictory(VictoryScore score) => victory ??= score;
+
     public static void Record(HistoryEntry entry)
     {
         if (!HistoryPawns.Recording)
@@ -48,6 +60,7 @@ public partial class ColonyHistoryRecord : GameComponent
 
     public override void StartedNewGame()
     {
+        Endings.EndingController.Clear();
         int now = Find.TickManager.TicksGame;
         Map? home = Find.AnyPlayerHomeMap;
         if (home?.Parent != null)
@@ -62,15 +75,18 @@ public partial class ColonyHistoryRecord : GameComponent
             knownMembers.Add(pawn.ThingID);
         }
         initialized = true;
+        milestonesSeeded = true;
     }
 
     public override void LoadedGame()
     {
+        Endings.EndingController.Clear();
         if (!initialized)
         {
             Backfill();
             initialized = true;
         }
+        SeedMilestones();
         CheckEra();
     }
 
@@ -80,7 +96,10 @@ public partial class ColonyHistoryRecord : GameComponent
         if (tick % MemberScanIntervalTicks == 0)
             ScanMembers();
         if (tick % EraCheckIntervalTicks == 0)
+        {
             CheckEra();
+            CheckMilestones();
+        }
     }
 
     // Catches pawns that join without changing faction: wanderers, quest joiners and births are generated straight into the player faction
@@ -119,6 +138,8 @@ public partial class ColonyHistoryRecord : GameComponent
         Scribe_Values.Look(ref lastEra, "lastEra", TechLevel.Undefined);
         Scribe_Collections.Look(ref entries, "entries", LookMode.Deep);
         Scribe_Collections.Look(ref knownMembers, "knownMembers", LookMode.Value);
+        Scribe_Deep.Look(ref victory, "victory");
+        ExposeMilestones();
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
             entries ??= new();

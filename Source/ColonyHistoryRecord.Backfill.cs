@@ -25,6 +25,7 @@ public partial class ColonyHistoryRecord
         TryBackfill("research", () => BackfillResearch(found, researchTicks));
         TryBackfill("eras", () => BackfillEras(found, eras));
         TryBackfill("colonists", () => BackfillMembers(found, now));
+        TryBackfill("milestones", () => BackfillMilestones(found));
         foreach (HistoryEntry entry in found)
             entry.reconstructed = true;
         entries.InsertRange(0, found);
@@ -79,7 +80,7 @@ public partial class ColonyHistoryRecord
         }
     }
 
-    // Eras from the My Patches era tracker when present, otherwise from the research log, otherwise the current era undated
+    // Eras from an era tracker component when present, otherwise from the research log, otherwise the current era undated
     private void BackfillEras(List<HistoryEntry> found, List<(TechLevel level, int tick)> fromLog)
     {
         List<(TechLevel level, int tick)> eras = ReadEraTracker();
@@ -97,7 +98,7 @@ public partial class ColonyHistoryRecord
         lastEra = eras.Max(e => e.level);
     }
 
-    // My Patches is private; its EraHistory component holds a list of records with level and tick
+    // The tracker's "records" field holds a list of entries with level and tick
     private static List<(TechLevel, int)> ReadEraTracker()
     {
         List<(TechLevel, int)> result = new();

@@ -1,3 +1,22 @@
-Keeps a dated record of everything that happens to your colony, from its founding to its end: every letter and message, finished research, eras reached, deaths, colonists joining and leaving, marriages, engagements and bonds, and settlements founded or abandoned. Unlike the vanilla History tab, nothing is ever dropped.
+Keeps a dated record of everything that happens to your colony, from its founding to its end, and tells its story when the game ends, in the look of the UI Rethemed mods.
+
+The record holds every letter and message, finished research, eras reached, deaths, colonists joining and leaving, marriages, engagements and bonds, settlements founded or abandoned, enemy raids with their strength, and wealth and population milestones. Unlike the vanilla History tab, nothing is ever dropped.
+
+[h2]The Chronicle tab[/h2]
+[list]
+[*]A timeline grouped by year and quadrum, with each era's color down the side.
+[*]Filter by category, by colonist or by era, and search.
+[*]See how long the colony spent in each era.
+[*]Hover over an entry for its full text; click it to open the letter, or jump to the colonist or settlement it's about.
+[/list]
+
+[h2]Endings[/h2]
+[list]
+[*]When the colony is lost, the game fades to its story instead of the game-over letter: the moments that shaped it, its eras, its stats, and everyone who lived there, each with their own page and timeline. The letter's choices are on the screen.
+[*]A victory (the ship, royal ascent, the archonexus, the cerebrex core or the void) shows the same story with a score, built from how fast the colony won, who survived, who died, the difficulty and the storyteller. The score is fixed at the first victory.
+[*]The credits are a button on the victory screen. Either screen can be turned off in the mod settings.
+[/list]
+
+Needs UI Rethemed - Core. Replaces Colony Epitaph.
 
 Safe to add to an existing save: on its first load it fills in what the save still holds, marked as reconstructed.

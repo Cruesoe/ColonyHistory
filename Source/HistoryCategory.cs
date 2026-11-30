@@ -11,4 +11,7 @@ public enum HistoryCategory
     Departure,
     Relationship,
     Settlement,
+    Raid,
+    Milestone,
+    Ending,
 }

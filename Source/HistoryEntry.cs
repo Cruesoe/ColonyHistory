@@ -15,6 +15,8 @@ public class HistoryEntry : IExposable
     public string? label;
     public string? text;
     public string? detail;
+    // Raid points, wealth or population reached, or the victory score
+    public float value;
     public List<string> pawnNames = new();
     public List<string> pawnIds = new();
     public bool reconstructed;
@@ -60,6 +62,13 @@ public class HistoryEntry : IExposable
             HistoryCategory.Departure => ("ColonyHistory_Departure_" + kind).Translate(first, detail ?? "").Resolve(),
             HistoryCategory.Relationship => ("ColonyHistory_Relationship_" + kind).Translate(first, second).Resolve(),
             HistoryCategory.Settlement => ("ColonyHistory_Settlement_" + kind).Translate(label ?? "").Resolve(),
+            HistoryCategory.Raid => label.NullOrEmpty()
+                ? "ColonyHistory_RaidUnknown".Translate().Resolve()
+                : "ColonyHistory_Raid".Translate(label).Resolve(),
+            HistoryCategory.Milestone => kind == MilestoneKind.Wealth
+                ? "ColonyHistory_Milestone_Wealth".Translate(value.ToStringMoney()).Resolve()
+                : "ColonyHistory_Milestone_Population".Translate((int)value).Resolve(),
+            HistoryCategory.Ending => ("ColonyHistory_Ending_" + kind).Translate(first).Resolve(),
             _ => label ?? "",
         };
     }
@@ -72,6 +81,7 @@ public class HistoryEntry : IExposable
         Scribe_Values.Look(ref label, "label");
         Scribe_Values.Look(ref text, "text");
         Scribe_Values.Look(ref detail, "detail");
+        Scribe_Values.Look(ref value, "value");
         Scribe_Collections.Look(ref pawnNames, "pawnNames", LookMode.Value);
         Scribe_Collections.Look(ref pawnIds, "pawnIds", LookMode.Value);
         Scribe_Values.Look(ref reconstructed, "reconstructed");
