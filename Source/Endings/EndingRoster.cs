@@ -29,7 +29,7 @@ public static class EndingRoster
             if (colonist.dead)
             {
                 colonist.deathDate = DeathDate(pawn);
-                colonist.deathCause = CauseOfDeath(pawn) ?? "";
+                colonist.deathCause = HistoryPawns.CauseOfDeath(pawn) ?? "";
             }
             colonist.status = StatusFor(colonist, victory, preview);
             FillRole(colonist, pawn);
@@ -241,31 +241,5 @@ public static class EndingRoster
         if (!colonist.pawn.Spawned && colonist.pawn.MapHeld == null)
             return "ColonyHistory_Status_Away".Translate();
         return "ColonyHistory_Status_Missing".Translate();
-    }
-
-    private static string? CauseOfDeath(Pawn pawn)
-    {
-        List<Hediff>? hediffs = pawn.health?.hediffSet?.hediffs;
-        if (hediffs == null)
-            return null;
-        Hediff? lethal = null;
-        for (int i = 0; i < hediffs.Count; i++)
-        {
-            Hediff hediff = hediffs[i];
-            bool killing;
-            try
-            {
-                killing = hediff.CauseDeathNow();
-            }
-            catch (Exception)
-            {
-                killing = hediff.def.lethalSeverity > 0f && hediff.Severity >= hediff.def.lethalSeverity;
-            }
-            if (killing)
-                lethal = hediff;
-        }
-        if (lethal == null)
-            return null;
-        return lethal.sourceLabel.NullOrEmpty() ? lethal.LabelCap : lethal.sourceLabel.CapitalizeFirst();
     }
 }

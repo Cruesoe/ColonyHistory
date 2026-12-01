@@ -69,7 +69,10 @@ public class Dialog_ColonistStory : HistoryPopup
         EndingColonist colonist = story.colonist;
         try
         {
-            S.Portrait(slot, colonist.pawn, colonist.dead ? S.RedAccent : colonist.Featured ? colonist.HonorColor : S.Gray);
+            if (colonist.dead)
+                S.DeadPortrait(slot, colonist.pawn, S.RedAccent);
+            else
+                S.Portrait(slot, colonist.pawn, colonist.Featured ? colonist.HonorColor : S.Gray);
         }
         catch (Exception)
         {

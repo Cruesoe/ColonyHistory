@@ -315,6 +315,15 @@ public class Skin
         GUI.color = Color.white;
     }
 
+    public virtual void DeadPortrait(Rect slot, Pawn pawn, Color color)
+    {
+        Widgets.DrawBoxSolid(slot, new Color(0f, 0f, 0f, 0.25f));
+        GrayPortrait.Draw(slot, pawn, Vector3.zero, 1f);
+        GUI.color = color;
+        Widgets.DrawBox(slot);
+        GUI.color = Color.white;
+    }
+
     public virtual void DrawIcon(Rect rect, Texture? icon, Color color)
     {
         if (icon == null)

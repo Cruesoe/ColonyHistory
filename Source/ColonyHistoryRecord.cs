@@ -16,7 +16,7 @@ public partial class ColonyHistoryRecord : GameComponent
     private HashSet<string> knownMembers = new();
     private TechLevel lastEra = TechLevel.Undefined;
     private bool initialized;
-    private VictoryScore? victory;
+    private bool repaired;
 
     public ColonyHistoryRecord(Game game)
     {
@@ -44,11 +44,6 @@ public partial class ColonyHistoryRecord : GameComponent
         cached = null;
     }
 
-    // Fixed at the first victory and never changed after
-    public VictoryScore? Victory => victory;
-
-    public void SetVictory(VictoryScore score) => victory ??= score;
-
     public static void Record(HistoryEntry entry)
     {
         if (!HistoryPawns.Recording)
@@ -75,6 +70,7 @@ public partial class ColonyHistoryRecord : GameComponent
             knownMembers.Add(pawn.ThingID);
         }
         initialized = true;
+        repaired = true;
         milestonesSeeded = true;
     }
 
@@ -85,6 +81,11 @@ public partial class ColonyHistoryRecord : GameComponent
         {
             Backfill();
             initialized = true;
+        }
+        if (!repaired)
+        {
+            repaired = true;
+            TryBackfill("births and causes of death", Repair);
         }
         SeedMilestones();
         CheckEra();
@@ -110,7 +111,7 @@ public partial class ColonyHistoryRecord : GameComponent
         {
             if (!HistoryPawns.IsColonyMember(pawn) || !knownMembers.Add(pawn.ThingID))
                 continue;
-            bool newborn = pawn.ageTracker.AgeBiologicalTicks <= MemberScanIntervalTicks * 2;
+            bool newborn = HistoryPawns.IsNewborn(pawn, MemberScanIntervalTicks * 2);
             entries.Add(new HistoryEntry(HistoryCategory.Arrival, newborn ? ArrivalKind.Born : ArrivalKind.Joined, now).WithPawn(pawn));
         }
     }
@@ -135,10 +136,10 @@ public partial class ColonyHistoryRecord : GameComponent
     public override void ExposeData()
     {
         Scribe_Values.Look(ref initialized, "initialized");
+        Scribe_Values.Look(ref repaired, "repaired");
         Scribe_Values.Look(ref lastEra, "lastEra", TechLevel.Undefined);
         Scribe_Collections.Look(ref entries, "entries", LookMode.Deep);
         Scribe_Collections.Look(ref knownMembers, "knownMembers", LookMode.Value);
-        Scribe_Deep.Look(ref victory, "victory");
         ExposeMilestones();
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {

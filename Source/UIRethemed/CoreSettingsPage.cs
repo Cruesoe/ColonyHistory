@@ -82,7 +82,7 @@ public static class CoreSettingsPage
         return sizeSummary;
     }
 
-    private static float RightCards(float y, float width) => cards.Card(y, width, EndingsKey, HistoryLooks.ScoreTex, endingsTitle, EndingsSummary(), endingsCard);
+    private static float RightCards(float y, float width) => cards.Card(y, width, EndingsKey, HistoryLooks.VictoryTex, endingsTitle, EndingsSummary(), endingsCard);
 
     private static string EndingsSummary() => Settings.gameOverScreen
         ? Settings.victoryScreen ? bothOn : gameOverOnly
@@ -107,7 +107,7 @@ public static class CoreSettingsPage
         listing.ColumnWidth -= 2f;
         ColonyHistorySettings settings = Settings;
         SettingsCards.Tick(listing, HistoryLooks.LostTex, Theme.TextDim, gameOverLabel, ref settings.gameOverScreen, gameOverTip, true);
-        SettingsCards.Tick(listing, HistoryLooks.ScoreTex, Theme.TextDim, victoryLabel, ref settings.victoryScreen, victoryTip, true);
+        SettingsCards.Tick(listing, HistoryLooks.VictoryTex, Theme.TextDim, victoryLabel, ref settings.victoryScreen, victoryTip, true);
         if (SettingsCards.ResetButton(listing, resetLabel, !settings.gameOverScreen || !settings.victoryScreen, resetTip, resetNothing))
             settings.ResetEndings();
     }

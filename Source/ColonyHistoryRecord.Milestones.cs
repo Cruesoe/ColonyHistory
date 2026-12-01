@@ -33,7 +33,17 @@ public partial class ColonyHistoryRecord
         return wealth;
     }
 
-    public static int Population() => PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists_NoLodgers.Count;
+    public static int Population()
+    {
+        List<Pawn> free = PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_FreeColonists_NoLodgers;
+        int count = 0;
+        for (int i = 0; i < free.Count; i++)
+        {
+            if (!free[i].IsSlave)
+                count++;
+        }
+        return count;
+    }
 
     private void CheckMilestones()
     {
@@ -87,7 +97,7 @@ public partial class ColonyHistoryRecord
                     found.Add(Milestone(MilestoneKind.Wealth, WealthThresholds[wealthReached++], i * def!.recordTicksFrequency));
             }
         }
-        peakPopulation = Math.Max(Population(), Find.StoryWatcher.statsRecord.greatestPopulation);
+        peakPopulation = Population();
         while (populationReached < PopulationThresholds.Length && peakPopulation >= PopulationThresholds[populationReached])
             found.Add(Milestone(MilestoneKind.Population, PopulationThresholds[populationReached++], HistoryEntry.Undated));
     }

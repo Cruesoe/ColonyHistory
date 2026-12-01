@@ -7,9 +7,6 @@ public static class EndingContext
 
     // The ending quest's ship countdown runs for a few seconds before the credits, after its colonists are gone
     private static string? pendingQuestEnding;
-    private static int pendingSentAway;
-
-    public static int SentAway { get; private set; }
 
     public static void Begin(string kind)
     {
@@ -19,34 +16,22 @@ public static class EndingContext
     public static void End()
     {
         Current = null;
-        SentAway = 0;
     }
 
-    public static void QuestCountdown(string kind, int sentAway)
+    public static void QuestCountdown(string kind)
     {
         pendingQuestEnding = kind;
-        pendingSentAway = sentAway;
     }
 
     public static void ShipCountdownEnded(bool builtShip)
     {
-        if (!builtShip && pendingQuestEnding != null)
-        {
-            Current = pendingQuestEnding;
-            SentAway = pendingSentAway;
-        }
-        else
-        {
-            Current = EndingKind.Ship;
-        }
+        Current = !builtShip && pendingQuestEnding != null ? pendingQuestEnding : EndingKind.Ship;
         pendingQuestEnding = null;
-        pendingSentAway = 0;
     }
 
     public static void Clear()
     {
         End();
         pendingQuestEnding = null;
-        pendingSentAway = 0;
     }
 }

@@ -18,7 +18,7 @@ public static class HistoryLooks
     public static Texture2D? StoryTex => Skin.Current.Icon("book-open");
     public static Texture2D? StatsTex => Skin.Current.Icon("chart-bar");
     public static Texture2D? TimelineTex => Skin.Current.Icon("list");
-    public static Texture2D? ScoreTex => Skin.Current.Icon("trophy");
+    public static Texture2D? VictoryTex => Skin.Current.Icon("trophy");
     public static Texture2D? CreditsTex => Skin.Current.Icon("music-notes");
     public static Texture2D? PlayTex => Skin.Current.Icon("play");
     public static Texture2D? MainMenuTex => Skin.Current.Icon("sign-in");

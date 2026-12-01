@@ -1,4 +1,5 @@
 using HarmonyLib;
+using RimWorld;
 using Verse;
 
 namespace ColonyHistory.Patches;
@@ -21,7 +22,8 @@ public static class Patch_Pawn_SetFaction
         if (member && !__state)
         {
             record.MarkMember(__instance);
-            HistoryEntry entry = new(HistoryCategory.Arrival, recruiter != null ? ArrivalKind.Recruited : ArrivalKind.Joined, now);
+            string kind = recruiter != null ? ArrivalKind.Recruited : HistoryPawns.IsNewborn(__instance, GenDate.TicksPerHour * 2) ? ArrivalKind.Born : ArrivalKind.Joined;
+            HistoryEntry entry = new(HistoryCategory.Arrival, kind, now);
             if (recruiter != null)
                 entry.detail = HistoryPawns.NameOf(recruiter);
             ColonyHistoryRecord.Record(entry.WithPawn(__instance).WithPawn(recruiter));
