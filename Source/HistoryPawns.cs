@@ -69,6 +69,34 @@ public static class HistoryPawns
         }
         if (lethal == null)
             return null;
-        return lethal.sourceLabel.NullOrEmpty() ? lethal.LabelCap : lethal.sourceLabel.CapitalizeFirst();
+        return lethal.sourceLabel.NullOrEmpty() ? lethal.LabelBaseCap : lethal.sourceLabel.CapitalizeFirst();
+    }
+
+    // Session lifetime: every hediff stage label, built on first use
+    private static HashSet<string>? stageLabels;
+
+    // "Flu (extreme)" becomes "Flu"; causes saved before severity was left out
+    public static string WithoutStage(string cause)
+    {
+        if (!cause.EndsWith(")"))
+            return cause;
+        int open = cause.LastIndexOf(" (", StringComparison.Ordinal);
+        if (open <= 0)
+            return cause;
+        if (stageLabels == null)
+        {
+            stageLabels = new HashSet<string>();
+            foreach (HediffDef def in DefDatabase<HediffDef>.AllDefsListForReading)
+            {
+                if (def.stages == null)
+                    continue;
+                foreach (HediffStage stage in def.stages)
+                {
+                    if (!stage.label.NullOrEmpty())
+                        stageLabels.Add(stage.label);
+                }
+            }
+        }
+        return stageLabels.Contains(cause.Substring(open + 2, cause.Length - open - 3)) ? cause.Substring(0, open) : cause;
     }
 }

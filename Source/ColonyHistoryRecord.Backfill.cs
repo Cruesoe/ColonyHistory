@@ -68,6 +68,8 @@ public partial class ColonyHistoryRecord
                 if (pawn != null && pawn.Dead)
                     entry.detail = HistoryPawns.CauseOfDeath(pawn);
             }
+            else if (entry.category == HistoryCategory.Death)
+                entry.detail = HistoryPawns.WithoutStage(entry.detail!);
         }
     }
 
