@@ -21,6 +21,7 @@ public class EndingSnapshot
     public string span = "";
     public int tick;
     public string finalWealth = "";
+    public Ideo? ideo;
     public string ideoName = "";
     public string ideoMemes = "";
     public Texture2D? ideoIcon;
@@ -87,6 +88,7 @@ public class EndingSnapshot
         Ideo? ideo = ModsConfig.IdeologyActive ? Faction.OfPlayerSilentFail?.ideos?.PrimaryIdeo : null;
         if (ideo == null)
             return;
+        this.ideo = ideo;
         ideoName = ideo.name ?? "";
         ideoIcon = ideo.Icon;
         ideoColor = ideo.Color;

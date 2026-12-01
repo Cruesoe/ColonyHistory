@@ -22,6 +22,7 @@ public class BookView
     private const float TurnSlide = 18f;
     private const float PortraitSize = 100f;
     private const float IdeoIconSize = 64f;
+    private const float IdeoAreaWidth = 360f;
     private const float StatWidth = 380f;
 
     private readonly EndingSnapshot snapshot;
@@ -33,6 +34,7 @@ public class BookView
     private readonly string rosterTitle = "ColonyHistory_Book_RosterPage".Translate();
     private readonly string diedLabel = "ColonyHistory_Status_Died".Translate();
     private readonly string ideoTitle = "ColonyHistory_Book_Ideoligion".Translate();
+    private readonly string ideoClickTip = "ColonyHistory_Ideo_ClickTip".Translate();
     private readonly string endText = "ColonyHistory_Book_End".Translate();
     private readonly string quietYear = "ColonyHistory_Book_Quiet".Translate();
     private readonly Func<string>[] statTips;
@@ -173,7 +175,7 @@ public class BookView
         switch (content.kind)
         {
             case BookPageKind.Title:
-                TitlePage(body);
+                TitlePage(body, live);
                 break;
             case BookPageKind.Colony:
                 ColonyPage(body, live);
@@ -194,7 +196,7 @@ public class BookView
             BookInk.Label(new Rect(page.x, page.yMax - PadBottom + 10f, page.width, 26f), content.number, TextAnchor.MiddleCenter, BookInk.InkDim);
     }
 
-    private void TitlePage(Rect body)
+    private void TitlePage(Rect body, bool live)
     {
         float y = body.y + Mathf.Round(body.height * 0.1f);
         BookInk.Label(new Rect(body.x, y, body.width, 32f), chronicleOf, TextAnchor.MiddleCenter, BookInk.InkDim, GameFont.Medium);
@@ -214,8 +216,20 @@ public class BookView
         if (snapshot.ideoName.NullOrEmpty())
             return;
         y += 84f;
+        float top = y;
         BookInk.Label(new Rect(body.x, y, body.width, 30f), ideoTitle, TextAnchor.MiddleCenter, BookInk.InkGold, GameFont.Medium);
         y += 34f;
+        Rect area = new(body.center.x - IdeoAreaWidth / 2f, top, IdeoAreaWidth, 34f + IdeoIconSize + 6f + 32f + 44f);
+        if (Mouse.IsOver(area))
+        {
+            Widgets.DrawBoxSolid(area, BookInk.Hover);
+            TooltipHandler.TipRegion(area, ideoClickTip);
+        }
+        if (live && snapshot.ideo != null && Widgets.ButtonInvisible(area))
+        {
+            Ideo ideo = snapshot.ideo;
+            S.Later(() => Find.WindowStack.Add(new Dialog_Ideoligion(ideo)));
+        }
         if (snapshot.ideoIcon != null)
         {
             GUI.color = snapshot.ideoColor;
