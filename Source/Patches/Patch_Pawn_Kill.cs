@@ -16,6 +16,8 @@ public static class Patch_Pawn_Kill
         if (!__state || !__instance.Dead)
             return;
         string? cause = exactCulprit != null ? exactCulprit.LabelCap : dinfo?.Def?.LabelCap.ToString();
+        if (cause.NullOrEmpty())
+            cause = HistoryPawns.CauseOfDeath(__instance);
         HistoryEntry entry = new(HistoryCategory.Death, null, Find.TickManager.TicksGame) { detail = cause };
         ColonyHistoryRecord.Record(entry.WithPawn(__instance));
     }

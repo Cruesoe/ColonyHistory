@@ -12,6 +12,8 @@ public class ChronicleBook
     public const float RowHeight = 26f;
     public const float QuadrumHeight = 34f;
     public const float YearHeadHeight = 128f;
+    public const float YearGap = 30f;
+    public const float QuietHeight = 40f;
     public const float RosterHeadHeight = 64f;
     public const float CardWidth = 118f;
     public const float CardHeight = 170f;
@@ -32,8 +34,7 @@ public class ChronicleBook
         spreadLabels.Clear();
         pages.Add(new BookPage { kind = BookPageKind.Title, label = "ColonyHistory_Book_TitlePage".Translate() });
         pages.Add(new BookPage { kind = BookPageKind.Colony, label = "ColonyHistory_Book_ColonyPage".Translate() });
-        foreach (ChronicleYear year in snapshot.years)
-            pages.Add(YearPage(year, body.y - YearHeadHeight - RowHeight));
+        AddYears(snapshot.years, body.y);
         AddRoster(snapshot.colonists.Count, body);
         if (pages.Count % 2 == 1)
             pages.Add(new BookPage { kind = BookPageKind.End, label = "ColonyHistory_Book_End".Translate() });
@@ -41,27 +42,81 @@ public class ChronicleBook
             pages[i].number = "— " + (i + 1) + " —";
         for (int i = 0; i + 1 < pages.Count; i += 2)
         {
-            string left = pages[i].label;
-            string right = pages[i + 1].label;
-            spreadLabels.Add(left == right ? left : left + " – " + right);
+            string first = First(pages[i]);
+            string last = Last(pages[i + 1]);
+            spreadLabels.Add(first == last ? first : first + " – " + last);
         }
     }
 
-    private static BookPage YearPage(ChronicleYear year, float room)
+    private static string First(BookPage page) => page.years.Count > 0 ? page.years[0].year.year.ToString() : page.label;
+
+    private static string Last(BookPage page) => page.years.Count > 0 ? page.years[page.years.Count - 1].year.year.ToString() : page.label;
+
+    // Whole years share a page while they fit; a year too long for a page of its own keeps its most important moments
+    private void AddYears(List<ChronicleYear> years, float room)
     {
-        BookPage page = new() { kind = BookPageKind.Year, year = year, label = year.year.ToString() };
-        List<HistoryEntry> chosen = new();
-        HashSet<Quadrum> quadrums = new();
+        BookPage? page = null;
         float used = 0f;
-        foreach (HistoryEntry entry in year.candidates)
+        foreach (ChronicleYear year in years)
         {
-            Quadrum quadrum = HistoryDates.Quadrum(entry.tick);
-            float add = RowHeight + (quadrums.Contains(quadrum) ? 0f : QuadrumHeight);
-            if (used + add > room)
+            YearBlock whole = Block(year, float.MaxValue);
+            if (page != null && used + YearGap + whole.height <= room)
+            {
+                page.years.Add(whole);
+                used += YearGap + whole.height;
                 continue;
-            chosen.Add(entry);
-            quadrums.Add(quadrum);
-            used += add;
+            }
+            YearBlock block = whole.height <= room ? whole : Block(year, room);
+            page = new BookPage { kind = BookPageKind.Year };
+            page.years.Add(block);
+            pages.Add(page);
+            used = block.height;
+        }
+        foreach (BookPage each in pages)
+        {
+            if (each.kind != BookPageKind.Year)
+                continue;
+            string first = First(each);
+            string last = Last(each);
+            each.label = first == last ? first : first + " – " + last;
+        }
+    }
+
+    private static float LinesHeight(List<HistoryEntry> entries)
+    {
+        HashSet<Quadrum> quadrums = new();
+        foreach (HistoryEntry entry in entries)
+            quadrums.Add(HistoryDates.Quadrum(entry.tick));
+        return entries.Count * RowHeight + quadrums.Count * QuadrumHeight;
+    }
+
+    private static YearBlock Block(ChronicleYear year, float room)
+    {
+        YearBlock block = new() { year = year };
+        List<HistoryEntry> chosen = new();
+        float whole = YearHeadHeight + (year.candidates.Count == 0 ? QuietHeight : LinesHeight(year.candidates));
+        if (whole <= room)
+        {
+            chosen.AddRange(year.candidates);
+            block.height = whole;
+        }
+        else
+        {
+            float space = room - YearHeadHeight - RowHeight;
+            HashSet<Quadrum> quadrums = new();
+            float used = 0f;
+            foreach (HistoryEntry entry in year.candidates)
+            {
+                Quadrum quadrum = HistoryDates.Quadrum(entry.tick);
+                float add = RowHeight + (quadrums.Contains(quadrum) ? 0f : QuadrumHeight);
+                if (used + add > space)
+                    continue;
+                chosen.Add(entry);
+                quadrums.Add(quadrum);
+                used += add;
+            }
+            block.more = "ColonyHistory_Book_More".Translate(year.candidates.Count - chosen.Count);
+            block.height = room;
         }
         chosen.Sort((a, b) => a.tick.CompareTo(b.tick));
         Quadrum? current = null;
@@ -71,10 +126,10 @@ public class ChronicleBook
             if (current != quadrum)
             {
                 current = quadrum;
-                page.lines.Add(new BookLine { header = true, text = quadrum.Label().CapitalizeFirst() });
+                block.lines.Add(new BookLine { header = true, text = quadrum.Label().CapitalizeFirst() });
             }
             EntryText text = EntryText.Of(entry);
-            page.lines.Add(new BookLine
+            block.lines.Add(new BookLine
             {
                 text = text.text,
                 day = text.day,
@@ -89,10 +144,7 @@ public class ChronicleBook
                 mark = BookInk.OnPaper(HistoryLooks.Color(entry.category)),
             });
         }
-        int hidden = year.candidates.Count - chosen.Count;
-        if (hidden > 0)
-            page.more = "ColonyHistory_Book_More".Translate(hidden);
-        return page;
+        return block;
     }
 
     private void AddRoster(int count, Vector2 body)

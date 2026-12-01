@@ -80,6 +80,7 @@ public partial class ColonyHistoryRecord : GameComponent
             Backfill();
             initialized = true;
         }
+        Repair();
         SeedMilestones();
         CheckEra();
     }
@@ -104,7 +105,7 @@ public partial class ColonyHistoryRecord : GameComponent
         {
             if (!HistoryPawns.IsColonyMember(pawn) || !knownMembers.Add(pawn.ThingID))
                 continue;
-            bool newborn = pawn.ageTracker.AgeBiologicalTicks <= MemberScanIntervalTicks * 2;
+            bool newborn = HistoryPawns.IsNewborn(pawn, MemberScanIntervalTicks * 2);
             entries.Add(new HistoryEntry(HistoryCategory.Arrival, newborn ? ArrivalKind.Born : ArrivalKind.Joined, now).WithPawn(pawn));
         }
     }

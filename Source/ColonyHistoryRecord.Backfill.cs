@@ -31,6 +31,46 @@ public partial class ColonyHistoryRecord
         entries.InsertRange(0, found);
     }
 
+    // Corrects births recorded as arrivals and deaths recorded without a cause, while the save still holds the pawn
+    private void Repair()
+    {
+        Dictionary<string, Pawn>? pawns = null;
+        Pawn? PawnOf(HistoryEntry entry)
+        {
+            if (pawns == null)
+            {
+                pawns = new Dictionary<string, Pawn>();
+                foreach (Pawn pawn in PawnsFinder.All_AliveOrDead.ToList())
+                {
+                    if (pawn != null)
+                        pawns[pawn.ThingID] = pawn;
+                }
+            }
+            return pawns.TryGetValue(entry.pawnIds[0], out Pawn found) ? found : null;
+        }
+
+        foreach (HistoryEntry entry in entries)
+        {
+            if (entry.pawnIds.Count == 0)
+                continue;
+            if (entry.category == HistoryCategory.Arrival && entry.kind is ArrivalKind.Arrived or ArrivalKind.Joined)
+            {
+                Pawn? pawn = PawnOf(entry);
+                int born = pawn == null ? HistoryEntry.Undated : HistoryPawns.BirthTickInColony(pawn);
+                if (born == HistoryEntry.Undated || (entry.kind == ArrivalKind.Joined && Math.Abs(entry.tick - born) > GenDate.TicksPerDay))
+                    continue;
+                entry.kind = ArrivalKind.Born;
+                entry.tick = born;
+            }
+            else if (entry.category == HistoryCategory.Death && entry.detail.NullOrEmpty())
+            {
+                Pawn? pawn = PawnOf(entry);
+                if (pawn != null && pawn.Dead)
+                    entry.detail = HistoryPawns.CauseOfDeath(pawn);
+            }
+        }
+    }
+
     private static void TryBackfill(string what, Action action)
     {
         try
@@ -118,13 +158,17 @@ public partial class ColonyHistoryRecord
             if (!HistoryPawns.IsColonyMember(pawn))
                 continue;
             knownMembers.Add(pawn.ThingID);
-            found.Add(new HistoryEntry(HistoryCategory.Arrival, ArrivalKind.Arrived, ArrivalTick(pawn, now)).WithPawn(pawn));
+            int born = HistoryPawns.BirthTickInColony(pawn);
+            HistoryEntry arrival = born != HistoryEntry.Undated
+                ? new HistoryEntry(HistoryCategory.Arrival, ArrivalKind.Born, born)
+                : new HistoryEntry(HistoryCategory.Arrival, ArrivalKind.Arrived, ArrivalTick(pawn, now));
+            found.Add(arrival.WithPawn(pawn));
         }
         foreach (Pawn pawn in PawnsFinder.All_AliveOrDead.ToList())
         {
             if (pawn == null || !pawn.Dead || pawn.Faction != Faction.OfPlayer || !pawn.RaceProps.Humanlike)
                 continue;
-            found.Add(new HistoryEntry(HistoryCategory.Death, null, DeathTick(pawn)).WithPawn(pawn));
+            found.Add(new HistoryEntry(HistoryCategory.Death, null, DeathTick(pawn)) { detail = HistoryPawns.CauseOfDeath(pawn) }.WithPawn(pawn));
         }
     }
 

@@ -97,7 +97,6 @@
   <ColonyHistory_UnnamedColony>The colony</ColonyHistory_UnnamedColony>
   <ColonyHistory_Lasted>Lasted {0}, until {1}.</ColonyHistory_Lasted>
   <ColonyHistory_EveryoneGone>Everyone is dead, kidnapped or gone. The story of this place is over.</ColonyHistory_EveryoneGone>
-  <ColonyHistory_PreviewSubtitle>A preview: the colony goes on.</ColonyHistory_PreviewSubtitle>
   <ColonyHistory_WealthWithPeak>{0} (peak {1})</ColonyHistory_WealthWithPeak>
   <ColonyHistory_Stat_Lasted>Lasted</ColonyHistory_Stat_Lasted>
   <ColonyHistory_Stat_LastedTip>How long the colony lasted.</ColonyHistory_Stat_LastedTip>
@@ -113,6 +112,8 @@
   <ColonyHistory_Stat_ResearchTip>Research projects finished.</ColonyHistory_Stat_ResearchTip>
   <ColonyHistory_Stat_Settlements>Settlements</ColonyHistory_Stat_Settlements>
   <ColonyHistory_Stat_SettlementsTip>Settlements the colony founded.</ColonyHistory_Stat_SettlementsTip>
+  <ColonyHistory_Stat_ClickTip>Click to see the list.</ColonyHistory_Stat_ClickTip>
+  <ColonyHistory_Stat_PeakColonistsList>At its largest: {0} colonists, {1}</ColonyHistory_Stat_PeakColonistsList>
   <ColonyHistory_Button_Credits>Watch the credits</ColonyHistory_Button_Credits>
   <ColonyHistory_Button_KeepPlaying>Keep playing</ColonyHistory_Button_KeepPlaying>
   <ColonyHistory_Card_GameOver>Game over</ColonyHistory_Card_GameOver>

@@ -31,7 +31,7 @@ public class EndingSnapshot
     {
         EndingSnapshot snapshot = Begin(EndingKind.ColonyLost, false, preview);
         snapshot.subtitle = letter != null && !letter.Text.NullOrEmpty() ? letter.Text.Resolve()
-            : preview ? "ColonyHistory_PreviewSubtitle".Translate().ToString()
+            : preview ? ""
             : "ColonyHistory_EveryoneGone".Translate().ToString();
         return snapshot.Finish();
     }
@@ -40,9 +40,7 @@ public class EndingSnapshot
     {
         EndingSnapshot snapshot = Begin(kind, true, preview);
         string? intro = credits?.victoryText?.Split('\n').FirstOrDefault(line => !line.Trim().NullOrEmpty());
-        snapshot.subtitle = !intro.NullOrEmpty() ? intro!.Trim()
-            : preview ? "ColonyHistory_PreviewSubtitle".Translate().ToString()
-            : "";
+        snapshot.subtitle = !intro.NullOrEmpty() ? intro!.Trim() : "";
         return snapshot.Finish();
     }
 
@@ -82,24 +80,81 @@ public class EndingSnapshot
     private void AddStats(List<HistoryEntry> entries, ColonyHistoryRecord? record)
     {
         StatsRecord vanilla = Find.StoryWatcher.statsRecord;
-        int Count(HistoryCategory category) => entries.Count(e => e.category == category);
+        List<HistoryEntry> Of(HistoryCategory category) => entries.Where(e => e.category == category).ToList();
 
         float wealth = ColonyHistoryRecord.ColonyWealth();
         float peak = Math.Max(wealth, record?.PeakWealth ?? 0f);
         finalWealth = wealth.ToStringMoney();
+        List<HistoryEntry> raids = Of(HistoryCategory.Raid);
+        List<HistoryEntry> deaths = Of(HistoryCategory.Death);
+        List<HistoryEntry> research = Of(HistoryCategory.Research);
+        List<HistoryEntry> settlements = Of(HistoryCategory.Settlement);
         Stat(HistoryLooks.CalendarTex, "ColonyHistory_Stat_Lasted", HistoryDates.Period(tick));
         Stat(HistoryLooks.WealthTex, "ColonyHistory_Stat_Wealth", peak > wealth + 1f
             ? "ColonyHistory_WealthWithPeak".Translate(wealth.ToStringMoney(), peak.ToStringMoney()).ToString()
-            : wealth.ToStringMoney());
-        Stat(HistoryLooks.ColonistsTex, "ColonyHistory_Stat_PeakColonists", Math.Max(record?.PeakPopulation ?? 0, vanilla.greatestPopulation).ToString());
-        Stat(HistoryLooks.Icon(HistoryCategory.Raid), "ColonyHistory_Stat_Raids", Math.Max(Count(HistoryCategory.Raid), vanilla.numRaidsEnemy).ToString());
-        Stat(HistoryLooks.Icon(HistoryCategory.Death), "ColonyHistory_Stat_Deaths", Math.Max(Count(HistoryCategory.Death), vanilla.colonistsKilled).ToString());
-        Stat(HistoryLooks.Icon(HistoryCategory.Research), "ColonyHistory_Stat_Research", Count(HistoryCategory.Research).ToString());
-        Stat(HistoryLooks.Icon(HistoryCategory.Settlement), "ColonyHistory_Stat_Settlements", entries.Count(e => e.category == HistoryCategory.Settlement && e.kind is SettlementKind.Founded or SettlementKind.Settled).ToString());
+            : wealth.ToStringMoney(), entries.Where(e => e.category == HistoryCategory.Milestone && e.kind == MilestoneKind.Wealth).ToList());
+        EndingStat largest = Stat(HistoryLooks.ColonistsTex, "ColonyHistory_Stat_PeakColonists", Math.Max(record?.PeakPopulation ?? 0, vanilla.greatestPopulation).ToString());
+        largest.people = PeakMembers(entries, out int peakTick);
+        if (largest.people.Count == 0)
+            largest.people = null;
+        else
+            largest.listTitle = "ColonyHistory_Stat_PeakColonistsList".Translate(largest.people.Count, HistoryDates.Full(peakTick));
+        Stat(HistoryLooks.Icon(HistoryCategory.Raid), "ColonyHistory_Stat_Raids", Math.Max(raids.Count, vanilla.numRaidsEnemy).ToString(), raids);
+        Stat(HistoryLooks.Icon(HistoryCategory.Death), "ColonyHistory_Stat_Deaths", Math.Max(deaths.Count, vanilla.colonistsKilled).ToString(), deaths);
+        Stat(HistoryLooks.Icon(HistoryCategory.Research), "ColonyHistory_Stat_Research", research.Count.ToString(), research);
+        Stat(HistoryLooks.Icon(HistoryCategory.Settlement), "ColonyHistory_Stat_Settlements", settlements.Count(e => e.kind is SettlementKind.Founded or SettlementKind.Settled).ToString(), settlements);
     }
 
-    private void Stat(Texture2D? icon, string key, string value)
+    private EndingStat Stat(Texture2D? icon, string key, string value, List<HistoryEntry>? list = null)
     {
-        stats.Add(new EndingStat { icon = icon, label = key.Translate(), value = value, tip = (key + "Tip").Translate() });
+        EndingStat stat = new() { icon = icon, label = key.Translate(), value = value, tip = (key + "Tip").Translate() };
+        if (list != null && list.Count > 0)
+        {
+            stat.entries = list;
+            stat.listTitle = stat.label;
+        }
+        stats.Add(stat);
+        return stat;
+    }
+
+    // Who was in the colony when the record counts the most members at once
+    private List<StatPerson> PeakMembers(List<HistoryEntry> entries, out int peakTick)
+    {
+        HashSet<string> now = new();
+        HashSet<string> best = new();
+        Dictionary<string, string> names = new();
+        peakTick = 0;
+        foreach (HistoryEntry entry in entries.Where(e => e.pawnIds.Count > 0).OrderBy(e => e.tick))
+        {
+            string id = entry.pawnIds[0];
+            if (entry.pawnNames.Count > 0)
+                names[id] = entry.pawnNames[0];
+            if (entry.category == HistoryCategory.Arrival)
+            {
+                now.Add(id);
+                if (now.Count > best.Count)
+                {
+                    best = new HashSet<string>(now);
+                    peakTick = Math.Max(entry.tick, 0);
+                }
+            }
+            else if (entry.category is HistoryCategory.Death or HistoryCategory.Departure)
+            {
+                now.Remove(id);
+            }
+        }
+        List<StatPerson> people = new();
+        foreach (string id in best)
+        {
+            EndingColonist? colonist = colonists.FirstOrDefault(c => c.pawn.ThingID == id);
+            people.Add(new StatPerson
+            {
+                name = colonist?.name ?? (names.TryGetValue(id, out string name) ? name : id),
+                status = colonist?.status ?? "",
+                colonist = colonist,
+            });
+        }
+        people.Sort((a, b) => string.Compare(a.name, b.name, StringComparison.CurrentCulture));
+        return people;
     }
 }

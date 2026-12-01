@@ -33,6 +33,7 @@ public class BookView
     private readonly string endText = "ColonyHistory_Book_End".Translate();
     private readonly string quietYear = "ColonyHistory_Book_Quiet".Translate();
     private readonly Func<string>[] statTips;
+    private readonly Action?[] statClicks;
     private int spread;
     private float turnedAt = -10f;
     private int turnDirection;
@@ -41,10 +42,15 @@ public class BookView
     {
         this.snapshot = snapshot;
         statTips = new Func<string>[snapshot.stats.Count];
+        statClicks = new Action?[snapshot.stats.Count];
+        string clickHint = "ColonyHistory_Stat_ClickTip".Translate();
         for (int i = 0; i < snapshot.stats.Count; i++)
         {
-            string tip = snapshot.stats[i].tip;
+            EndingStat stat = snapshot.stats[i];
+            string tip = stat.HasList ? stat.tip + "\n\n" + clickHint : stat.tip;
             statTips[i] = () => tip;
+            if (stat.HasList)
+                statClicks[i] = () => Find.WindowStack.Add(new Dialog_StatList(stat, snapshot));
         }
     }
 
@@ -167,7 +173,7 @@ public class BookView
                 TitlePage(body);
                 break;
             case BookPageKind.Colony:
-                ColonyPage(body);
+                ColonyPage(body, live);
                 break;
             case BookPageKind.Year:
                 YearPage(body, content, live);
@@ -204,7 +210,7 @@ public class BookView
         BookInk.Big(new Rect(body.x, y, body.width, 56f), snapshot.finalWealth, 2f, BookInk.InkGold);
     }
 
-    private void ColonyPage(Rect body)
+    private void ColonyPage(Rect body, bool live)
     {
         float y = body.y;
         BookInk.Big(new Rect(body.x, y, body.width, 48f), colonyTitle, 1.6f, BookInk.Ink);
@@ -216,7 +222,7 @@ public class BookView
         for (int i = 0; i < snapshot.stats.Count; i++)
         {
             EndingStat stat = snapshot.stats[i];
-            Stat(new Rect(x, y, width, ChronicleBook.RowHeight), stat.label, stat.value, BookInk.Ink, statTips[i]);
+            Stat(new Rect(x, y, width, ChronicleBook.RowHeight), stat.label, stat.value, BookInk.Ink, statTips[i], live ? statClicks[i] : null);
             y += ChronicleBook.RowHeight;
         }
         y += 30f;
@@ -233,49 +239,63 @@ public class BookView
         }
     }
 
-    private static void Stat(Rect row, string label, string value, Color valueColor, Func<string>? tip)
+    private static void Stat(Rect row, string label, string value, Color valueColor, Func<string>? tip, Action? click = null)
     {
         Text.Font = GameFont.Small;
+        if (click != null && Mouse.IsOver(row))
+            Widgets.DrawBoxSolid(row, BookInk.Hover);
         float valueWidth = Mathf.Min(Text.CalcSize(value).x + 4f, row.width * 0.6f);
         BookInk.LabelTruncated(new Rect(row.x, row.y, row.width - valueWidth - 6f, row.height), label, TextAnchor.MiddleLeft, BookInk.InkDim);
         BookInk.LabelTruncated(new Rect(row.xMax - valueWidth, row.y, valueWidth, row.height), value, TextAnchor.MiddleRight, valueColor);
         if (tip != null && Mouse.IsOver(row))
-        {
-            Widgets.DrawBoxSolid(row, BookInk.Hover);
             TooltipHandler.TipRegion(row, tip, row.GetHashCode());
-        }
+        if (click != null && Widgets.ButtonInvisible(row))
+            S.Later(click);
     }
 
     private void YearPage(Rect body, BookPage page, bool live)
     {
-        ChronicleYear year = page.year!;
-        BookInk.Big(new Rect(body.x, body.y, body.width, 60f), page.label, 2.2f, BookInk.Ink);
-        if (!year.eras.NullOrEmpty())
-            BookInk.LabelTruncated(new Rect(body.x, body.y + 62f, body.width, 28f), year.eras, TextAnchor.MiddleCenter, BookInk.InkGold, GameFont.Medium);
-        if (!year.summary.NullOrEmpty())
-            BookInk.LabelTruncated(new Rect(body.x, body.y + 90f, body.width, 22f), year.summary, TextAnchor.MiddleCenter, BookInk.InkDim);
-        BookInk.Ornament(body.center.x, body.y + ChronicleBook.YearHeadHeight - 10f, body.width * 0.5f, BookInk.InkDim);
-        float y = body.y + ChronicleBook.YearHeadHeight;
-        if (page.lines.Count == 0)
+        float y = body.y;
+        for (int i = 0; i < page.years.Count; i++)
         {
-            BookInk.Label(new Rect(body.x, y + 20f, body.width, 30f), quietYear, TextAnchor.MiddleCenter, BookInk.InkDim);
+            if (i > 0)
+                y += ChronicleBook.YearGap;
+            YearBlock block = page.years[i];
+            Year(new Rect(body.x, y, body.width, block.height), block, live);
+            y += block.height;
+        }
+    }
+
+    private void Year(Rect area, YearBlock block, bool live)
+    {
+        ChronicleYear year = block.year;
+        BookInk.Big(new Rect(area.x, area.y, area.width, 60f), year.label, 2.2f, BookInk.Ink);
+        if (!year.eras.NullOrEmpty())
+            BookInk.LabelTruncated(new Rect(area.x, area.y + 62f, area.width, 28f), year.eras, TextAnchor.MiddleCenter, BookInk.InkGold, GameFont.Medium);
+        if (!year.summary.NullOrEmpty())
+            BookInk.LabelTruncated(new Rect(area.x, area.y + 90f, area.width, 22f), year.summary, TextAnchor.MiddleCenter, BookInk.InkDim);
+        BookInk.Ornament(area.center.x, area.y + ChronicleBook.YearHeadHeight - 10f, area.width * 0.5f, BookInk.InkDim);
+        float y = area.y + ChronicleBook.YearHeadHeight;
+        if (block.lines.Count == 0)
+        {
+            BookInk.Label(new Rect(area.x, y, area.width, ChronicleBook.QuietHeight), quietYear, TextAnchor.MiddleCenter, BookInk.InkDim);
             return;
         }
-        foreach (BookLine line in page.lines)
+        foreach (BookLine line in block.lines)
         {
             if (line.header)
             {
-                Rect head = new(body.x, y, body.width, ChronicleBook.QuadrumHeight);
+                Rect head = new(area.x, y, area.width, ChronicleBook.QuadrumHeight);
                 BookInk.Label(new Rect(head.x, head.y + 4f, head.width, head.height - 6f), line.text, TextAnchor.LowerLeft, BookInk.InkDim, GameFont.Medium);
                 Widgets.DrawBoxSolid(new Rect(head.x, head.yMax - 1f, head.width, 1f), new Color(BookInk.InkDim.r, BookInk.InkDim.g, BookInk.InkDim.b, 0.35f));
                 y += ChronicleBook.QuadrumHeight;
                 continue;
             }
-            Line(new Rect(body.x, y, body.width, ChronicleBook.RowHeight), line, live);
+            Line(new Rect(area.x, y, area.width, ChronicleBook.RowHeight), line, live);
             y += ChronicleBook.RowHeight;
         }
-        if (!page.more.NullOrEmpty())
-            BookInk.Label(new Rect(body.x, body.yMax - ChronicleBook.RowHeight, body.width, ChronicleBook.RowHeight), page.more, TextAnchor.MiddleCenter, BookInk.InkDim);
+        if (!block.more.NullOrEmpty())
+            BookInk.Label(new Rect(area.x, area.yMax - ChronicleBook.RowHeight, area.width, ChronicleBook.RowHeight), block.more, TextAnchor.MiddleCenter, BookInk.InkDim);
     }
 
     private static void Line(Rect row, BookLine line, bool live)

@@ -18,7 +18,7 @@ public static class ChronicleYears
         int last = HistoryDates.Year(endTick);
         List<ChronicleYear> years = new();
         for (int year = first; year <= last; year++)
-            years.Add(new ChronicleYear { year = year });
+            years.Add(new ChronicleYear { year = year, label = year.ToString() });
         List<HistoryEntry>[] raids = new List<HistoryEntry>[years.Count];
         int[] arrived = new int[years.Count];
         int[] died = new int[years.Count];

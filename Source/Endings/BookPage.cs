@@ -7,9 +7,7 @@ public class BookPage
     public BookPageKind kind;
     public string label = "";
     public string number = "";
-    public ChronicleYear? year;
-    public readonly List<BookLine> lines = new();
-    public string more = "";
+    public readonly List<YearBlock> years = new();
     public int rosterStart;
     public int rosterCount;
 }
