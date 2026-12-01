@@ -15,7 +15,6 @@ public static class BookInk
     public static readonly Color InkDim = new(0.45f, 0.35f, 0.24f);
     public static readonly Color InkRed = new(0.55f, 0.12f, 0.08f);
     public static readonly Color InkGold = new(0.55f, 0.38f, 0.06f);
-    public static readonly Color InkGreen = new(0.22f, 0.4f, 0.16f);
     public static readonly Color Hover = new(0.2f, 0.13f, 0.07f, 0.08f);
     public static readonly Color Ash = new(0.85f, 0.82f, 0.78f);
     public static readonly Color AshDim = new(0.55f, 0.52f, 0.5f);

@@ -20,7 +20,7 @@ public class EndingSnapshot
     public string lasted = "";
     public string span = "";
     public int tick;
-    public VictoryScore? score;
+    public string finalWealth = "";
     public readonly List<EndingStat> stats = new();
     public List<EraSpan> eras = new();
     public readonly List<string> eraDays = new();
@@ -43,8 +43,6 @@ public class EndingSnapshot
         snapshot.subtitle = !intro.NullOrEmpty() ? intro!.Trim()
             : preview ? "ColonyHistory_PreviewSubtitle".Translate().ToString()
             : "";
-        ColonyHistoryRecord? record = ColonyHistoryRecord.Instance;
-        snapshot.score = preview && record != null ? VictoryScore.Compute(kind, 0, record) : record?.Victory;
         return snapshot.Finish();
     }
 
@@ -88,6 +86,7 @@ public class EndingSnapshot
 
         float wealth = ColonyHistoryRecord.ColonyWealth();
         float peak = Math.Max(wealth, record?.PeakWealth ?? 0f);
+        finalWealth = wealth.ToStringMoney();
         Stat(HistoryLooks.CalendarTex, "ColonyHistory_Stat_Lasted", HistoryDates.Period(tick));
         Stat(HistoryLooks.WealthTex, "ColonyHistory_Stat_Wealth", peak > wealth + 1f
             ? "ColonyHistory_WealthWithPeak".Translate(wealth.ToStringMoney(), peak.ToStringMoney()).ToString()

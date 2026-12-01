@@ -16,7 +16,6 @@ public partial class ColonyHistoryRecord : GameComponent
     private HashSet<string> knownMembers = new();
     private TechLevel lastEra = TechLevel.Undefined;
     private bool initialized;
-    private VictoryScore? victory;
 
     public ColonyHistoryRecord(Game game)
     {
@@ -43,11 +42,6 @@ public partial class ColonyHistoryRecord : GameComponent
         cachedGame = null;
         cached = null;
     }
-
-    // Fixed at the first victory and never changed after
-    public VictoryScore? Victory => victory;
-
-    public void SetVictory(VictoryScore score) => victory ??= score;
 
     public static void Record(HistoryEntry entry)
     {
@@ -138,7 +132,6 @@ public partial class ColonyHistoryRecord : GameComponent
         Scribe_Values.Look(ref lastEra, "lastEra", TechLevel.Undefined);
         Scribe_Collections.Look(ref entries, "entries", LookMode.Deep);
         Scribe_Collections.Look(ref knownMembers, "knownMembers", LookMode.Value);
-        Scribe_Deep.Look(ref victory, "victory");
         ExposeMilestones();
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {

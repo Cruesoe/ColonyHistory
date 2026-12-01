@@ -113,14 +113,6 @@
   <ColonyHistory_Stat_ResearchTip>Research projects finished.</ColonyHistory_Stat_ResearchTip>
   <ColonyHistory_Stat_Settlements>Settlements</ColonyHistory_Stat_Settlements>
   <ColonyHistory_Stat_SettlementsTip>Settlements the colony founded.</ColonyHistory_Stat_SettlementsTip>
-  <ColonyHistory_Score>Score</ColonyHistory_Score>
-  <ColonyHistory_Score_Base>Victory</ColonyHistory_Score_Base>
-  <ColonyHistory_Score_Speed>Speed ({0} years)</ColonyHistory_Score_Speed>
-  <ColonyHistory_Score_Survivors>Survivors ({0})</ColonyHistory_Score_Survivors>
-  <ColonyHistory_Score_Deaths>Deaths ({0})</ColonyHistory_Score_Deaths>
-  <ColonyHistory_Score_Difficulty>Difficulty: {0}</ColonyHistory_Score_Difficulty>
-  <ColonyHistory_Score_Storyteller>Storyteller: {0}</ColonyHistory_Score_Storyteller>
-  <ColonyHistory_Score_Commitment>Commitment mode</ColonyHistory_Score_Commitment>
   <ColonyHistory_Button_Credits>Watch the credits</ColonyHistory_Button_Credits>
   <ColonyHistory_Button_KeepPlaying>Keep playing</ColonyHistory_Button_KeepPlaying>
   <ColonyHistory_Card_GameOver>Game over</ColonyHistory_Card_GameOver>
@@ -130,6 +122,7 @@
   <ColonyHistory_Book_TitlePage>Title page</ColonyHistory_Book_TitlePage>
   <ColonyHistory_Book_ColonyPage>The colony</ColonyHistory_Book_ColonyPage>
   <ColonyHistory_Book_RosterPage>Those who lived here</ColonyHistory_Book_RosterPage>
+  <ColonyHistory_Book_FinalWealth>Final wealth</ColonyHistory_Book_FinalWealth>
   <ColonyHistory_Book_End>The end</ColonyHistory_Book_End>
   <ColonyHistory_Book_Quiet>A quiet year.</ColonyHistory_Book_Quiet>
   <ColonyHistory_Book_More>...and {0} more in the chronicle tab</ColonyHistory_Book_More>
@@ -180,7 +173,7 @@
   <ColonyHistory_Settings_GameOver>Game-over screen</ColonyHistory_Settings_GameOver>
   <ColonyHistory_Settings_GameOverTip>When the colony is lost, fade to the colony's story instead of the game-over letter. The letter's choices are on the screen.</ColonyHistory_Settings_GameOverTip>
   <ColonyHistory_Settings_Victory>Victory screen</ColonyHistory_Settings_Victory>
-  <ColonyHistory_Settings_VictoryTip>On a victory, show the colony's story and score before the credits. The credits are a button on the screen. The ending and score are recorded either way.</ColonyHistory_Settings_VictoryTip>
+  <ColonyHistory_Settings_VictoryTip>On a victory, show the colony's story before the credits. The credits are a button on the screen. The ending is recorded either way.</ColonyHistory_Settings_VictoryTip>
   <ColonyHistory_Settings_Reset>Reset</ColonyHistory_Settings_Reset>
   <ColonyHistory_Settings_ResetTip>Back to the usual settings.</ColonyHistory_Settings_ResetTip>
   <ColonyHistory_Settings_ResetNothing>Already at the usual settings.</ColonyHistory_Settings_ResetNothing>

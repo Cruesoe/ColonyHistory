@@ -61,21 +61,11 @@ public static class EndingController
             showAt = Time.realtimeSinceStartup + GameOverDelaySeconds;
     }
 
-    // Records the victory and fixes the score at the first one; returns true when the ending screen replaces the credits
+    // Records the victory; returns true when the ending screen replaces the credits
     public static bool Victory(PendingCredits credits)
     {
         string kind = EndingContext.Current ?? EndingKind.Victory;
-        ColonyHistoryRecord? record = ColonyHistoryRecord.Instance;
-        if (record != null && HistoryPawns.Recording)
-        {
-            VictoryScore score = VictoryScore.Compute(kind, EndingContext.SentAway, record);
-            bool first = record.Victory == null;
-            record.SetVictory(score);
-            HistoryEntry entry = new(HistoryCategory.Ending, kind, Find.TickManager.TicksGame);
-            if (first)
-                entry.value = score.total;
-            ColonyHistoryRecord.Record(entry);
-        }
+        ColonyHistoryRecord.Record(new HistoryEntry(HistoryCategory.Ending, kind, Find.TickManager.TicksGame));
         if (!ColonyHistoryMod.Settings.victoryScreen || Dialog_Ending.Broken || Find.WindowStack.IsOpen<Dialog_Ending>())
             return false;
         ScreenFader.StartFade(Color.clear, 3f);

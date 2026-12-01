@@ -12,8 +12,8 @@ The record holds every letter and message, finished research, eras reached, deat
 
 [h2]Endings[/h2]
 [list]
-[*]When the colony is lost, the game fades to black and shows a game-over title card instead of the letter. Then the colony's chronicle fades in as a book: a title page, its stats and eras, a page for each year with the moments that shaped it, and everyone who lived there, each with their own story. The letter's choices are below the book.
-[*]A victory (the ship, royal ascent, the archonexus, the cerebrex core or the void) gets its own title card and the same book, with a score built from how fast the colony won, who survived, who died, the difficulty and the storyteller. The score is fixed at the first victory.
+[*]When the colony is lost, the game fades to black and shows a game-over title card instead of the letter. Then the colony's chronicle fades in as a book: a title page with its final wealth, its stats and eras, a page for each year with the moments that shaped it, and everyone who lived there, each with their own story. The letter's choices are below the book.
+[*]A victory (the ship, royal ascent, the archonexus, the cerebrex core or the void) gets its own title card and the same book.
 [*]The credits are a button on the victory screen. Either screen can be turned off in the mod settings.
 [/list]
 

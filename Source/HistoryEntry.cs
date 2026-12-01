@@ -15,7 +15,7 @@ public class HistoryEntry : IExposable
     public string? label;
     public string? text;
     public string? detail;
-    // Raid points, wealth or population reached, or the victory score
+    // Raid points, or the wealth or population reached
     public float value;
     public List<string> pawnNames = new();
     public List<string> pawnIds = new();

@@ -25,12 +25,10 @@ public class BookView
 
     private readonly EndingSnapshot snapshot;
     private readonly ChronicleBook book = new();
-    private readonly List<(string label, string value, Color color)> scoreLines = new();
-    private readonly string scoreText = "";
     private readonly string chronicleOf = "ColonyHistory_Book_ChronicleOf".Translate();
     private readonly string colonyTitle = "ColonyHistory_Book_ColonyPage".Translate();
     private readonly string erasTitle = "ColonyHistory_Eras".Translate();
-    private readonly string scoreTitle = "ColonyHistory_Score".Translate();
+    private readonly string wealthTitle = "ColonyHistory_Book_FinalWealth".Translate();
     private readonly string rosterTitle = "ColonyHistory_Book_RosterPage".Translate();
     private readonly string endText = "ColonyHistory_Book_End".Translate();
     private readonly string quietYear = "ColonyHistory_Book_Quiet".Translate();
@@ -48,8 +46,6 @@ public class BookView
             string tip = snapshot.stats[i].tip;
             statTips[i] = () => tip;
         }
-        if (snapshot.score != null)
-            scoreText = BuildScore(snapshot.score);
     }
 
     private static Skin S => Skin.Current;
@@ -202,20 +198,10 @@ public class BookView
         y += 52f;
         y += BookInk.Wrapped(new Rect(body.x, y, body.width, 60f), snapshot.heading, TextAnchor.UpperCenter, snapshot.victory ? BookInk.InkGold : BookInk.Ink, GameFont.Medium) + 6f;
         y += BookInk.Wrapped(new Rect(body.x, y, body.width, 48f), snapshot.lasted, TextAnchor.UpperCenter, BookInk.InkDim);
-        if (snapshot.score == null)
-            return;
         y += 36f;
-        BookInk.Label(new Rect(body.x, y, body.width, 30f), scoreTitle, TextAnchor.MiddleCenter, BookInk.InkGold, GameFont.Medium);
+        BookInk.Label(new Rect(body.x, y, body.width, 30f), wealthTitle, TextAnchor.MiddleCenter, BookInk.InkGold, GameFont.Medium);
         y += 30f;
-        BookInk.Big(new Rect(body.x, y, body.width, 56f), scoreText, 2f, BookInk.InkGold);
-        y += 64f;
-        float width = Mathf.Min(body.width, StatWidth);
-        float x = body.center.x - width / 2f;
-        for (int i = 0; i < scoreLines.Count && y + ChronicleBook.RowHeight <= body.yMax; i++)
-        {
-            Stat(new Rect(x, y, width, ChronicleBook.RowHeight), scoreLines[i].label, scoreLines[i].value, scoreLines[i].color, null);
-            y += ChronicleBook.RowHeight;
-        }
+        BookInk.Big(new Rect(body.x, y, body.width, 56f), snapshot.finalWealth, 2f, BookInk.InkGold);
     }
 
     private void ColonyPage(Rect body)
@@ -351,20 +337,5 @@ public class BookView
             EndingColonist clicked = colonist;
             S.Later(() => Find.WindowStack.Add(new Dialog_ColonistStory(ColonistStory.Build(clicked, snapshot.colonists, snapshot.eras))));
         }
-    }
-
-    private string BuildScore(VictoryScore score)
-    {
-        string Points(int points) => (points >= 0 ? "+" : "") + points.ToString("N0");
-        string Factor(float factor) => "×" + factor.ToString("0.##");
-        scoreLines.Add(("ColonyHistory_Score_Base".Translate(), Points(VictoryScore.BasePoints), BookInk.Ink));
-        scoreLines.Add(("ColonyHistory_Score_Speed".Translate(score.Years.ToString("0.#")), Points(score.speedPoints), BookInk.InkGreen));
-        scoreLines.Add(("ColonyHistory_Score_Survivors".Translate(score.survivors), Points(score.survivorPoints), BookInk.InkGreen));
-        scoreLines.Add(("ColonyHistory_Score_Deaths".Translate(score.deaths), Points(-score.deathPoints), score.deathPoints > 0 ? BookInk.InkRed : BookInk.InkDim));
-        scoreLines.Add(("ColonyHistory_Score_Difficulty".Translate(score.difficulty), Factor(score.difficultyFactor), BookInk.Ink));
-        scoreLines.Add(("ColonyHistory_Score_Storyteller".Translate(score.storyteller), Factor(score.storytellerFactor), BookInk.Ink));
-        if (score.permadeath)
-            scoreLines.Add(("ColonyHistory_Score_Commitment".Translate(), Factor(score.commitmentFactor), BookInk.Ink));
-        return score.total.ToString("N0");
     }
 }
