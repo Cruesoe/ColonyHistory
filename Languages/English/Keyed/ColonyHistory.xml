@@ -135,6 +135,7 @@
   <ColonyHistory_Book_Discovery>1 discovery</ColonyHistory_Book_Discovery>
   <ColonyHistory_Book_Discoveries>{0} discoveries</ColonyHistory_Book_Discoveries>
   <ColonyHistory_Status_Dead>Dead</ColonyHistory_Status_Dead>
+  <ColonyHistory_Status_Died>Died</ColonyHistory_Status_Died>
   <ColonyHistory_Status_DiedOf>Died: {0}</ColonyHistory_Status_DiedOf>
   <ColonyHistory_Status_Kidnapped>Kidnapped</ColonyHistory_Status_Kidnapped>
   <ColonyHistory_Status_Missing>Missing</ColonyHistory_Status_Missing>

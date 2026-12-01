@@ -16,7 +16,7 @@ public class ChronicleBook
     public const float QuietHeight = 40f;
     public const float RosterHeadHeight = 64f;
     public const float CardWidth = 118f;
-    public const float CardHeight = 170f;
+    public const float CardHeight = 190f;
     public const float CardGap = 10f;
 
     public readonly List<BookPage> pages = new();

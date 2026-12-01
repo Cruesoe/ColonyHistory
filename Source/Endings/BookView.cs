@@ -30,6 +30,7 @@ public class BookView
     private readonly string erasTitle = "ColonyHistory_Eras".Translate();
     private readonly string wealthTitle = "ColonyHistory_Book_FinalWealth".Translate();
     private readonly string rosterTitle = "ColonyHistory_Book_RosterPage".Translate();
+    private readonly string diedLabel = "ColonyHistory_Status_Died".Translate();
     private readonly string endText = "ColonyHistory_Book_End".Translate();
     private readonly string quietYear = "ColonyHistory_Book_Quiet".Translate();
     private readonly Func<string>[] statTips;
@@ -350,8 +351,17 @@ public class BookView
         float y = slot.yMax + 4f;
         BookInk.LabelTruncated(new Rect(rect.x + 2f, y, rect.width - 4f, 22f), colonist.name, TextAnchor.MiddleCenter, BookInk.Ink);
         y += 20f;
-        BookInk.LabelTruncated(new Rect(rect.x + 2f, y, rect.width - 4f, 20f), colonist.status, TextAnchor.MiddleCenter, colonist.dead ? BookInk.InkRed : BookInk.InkDim);
-        y += 20f;
+        if (colonist.dead && !colonist.deathCause.NullOrEmpty())
+        {
+            BookInk.Label(new Rect(rect.x + 2f, y, rect.width - 4f, 20f), diedLabel, TextAnchor.MiddleCenter, BookInk.InkRed);
+            y += 20f;
+            y += BookInk.Wrapped(new Rect(rect.x + 2f, y, rect.width - 4f, 40f), colonist.deathCause, TextAnchor.UpperCenter, BookInk.InkRed);
+        }
+        else
+        {
+            BookInk.LabelTruncated(new Rect(rect.x + 2f, y, rect.width - 4f, 20f), colonist.status, TextAnchor.MiddleCenter, colonist.dead ? BookInk.InkRed : BookInk.InkDim);
+            y += 20f;
+        }
         if (colonist.Featured)
             BookInk.LabelTruncated(new Rect(rect.x + 2f, y, rect.width - 4f, 20f), colonist.HonorLabel, TextAnchor.MiddleCenter, BookInk.OnPaper(colonist.HonorColor));
         S.Tip(rect, colonist.name, colonist.status);
