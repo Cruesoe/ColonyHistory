@@ -10,25 +10,22 @@ namespace ColonyHistory.Endings;
 
 public class EndingSnapshot
 {
-    private const int LastDays = 5;
-    private const int MostMarriages = 3;
-    private const int MostSettlements = 3;
-
     public bool victory;
     public bool preview;
     public string kind = "";
+    public string kicker = "";
     public string heading = "";
     public string colonyName = "";
     public string subtitle = "";
     public string lasted = "";
+    public string span = "";
     public int tick;
     public VictoryScore? score;
     public readonly List<EndingStat> stats = new();
     public List<EraSpan> eras = new();
     public readonly List<string> eraDays = new();
-    public readonly List<StoryMoment> moments = new();
+    public List<ChronicleYear> years = new();
     public List<EndingColonist> colonists = new();
-    public readonly List<TimelineRow> rows = new();
 
     public static EndingSnapshot GameOver(ChoiceLetter? letter, bool preview)
     {
@@ -61,6 +58,7 @@ public class EndingSnapshot
             victory = victory,
             preview = preview,
             tick = tick,
+            kicker = (victory ? "ColonyHistory_Card_Victory" : "ColonyHistory_Card_GameOver").Translate().ToString().ToUpper(),
             heading = ("ColonyHistory_Heading_" + kind).Translate(),
             colonyName = Faction.OfPlayerSilentFail?.Name.NullOrEmpty() == false ? Faction.OfPlayer.Name : "ColonyHistory_UnnamedColony".Translate().ToString(),
             lasted = "ColonyHistory_Lasted".Translate(period, HistoryDates.Full(tick)),
@@ -76,9 +74,10 @@ public class EndingSnapshot
         for (int i = 0; i < eras.Count; i++)
             eraDays.Add(HistoryDates.Period(eras[i].Ticks));
         AddStats(entries, record);
-        AddMoments(entries);
-        TimelineFilter all = new() { newestFirst = false };
-        Timeline.Build(entries, all, eras, rows, new int[HistoryLooks.Categories.Length]);
+        years = ChronicleYears.Build(entries, eras, tick);
+        int first = years.Count > 0 ? years[0].year : HistoryDates.Year(tick);
+        int last = HistoryDates.Year(tick);
+        span = first == last ? last.ToString() : first + " – " + last;
         return this;
     }
 
@@ -103,35 +102,5 @@ public class EndingSnapshot
     private void Stat(Texture2D? icon, string key, string value)
     {
         stats.Add(new EndingStat { icon = icon, label = key.Translate(), value = value, tip = (key + "Tip").Translate() });
-    }
-
-    private void AddMoments(List<HistoryEntry> entries)
-    {
-        List<HistoryEntry> dated = entries.Where(e => e.Dated).OrderBy(e => e.tick).ToList();
-        HashSet<HistoryEntry> used = new();
-
-        void Add(string caption, HistoryEntry? entry)
-        {
-            if (entry != null && used.Add(entry))
-                moments.Add(new StoryMoment { caption = ("ColonyHistory_Moment_" + caption).Translate(), entry = entry });
-        }
-
-        Add("Founded", dated.FirstOrDefault(e => e.category == HistoryCategory.Settlement && e.kind == SettlementKind.Founded));
-        Add("FirstLoss", dated.FirstOrDefault(e => e.category == HistoryCategory.Death));
-        Add("BiggestRaid", dated.Where(e => e.category == HistoryCategory.Raid).OrderByDescending(e => e.value).FirstOrDefault());
-        foreach (HistoryEntry era in dated.Where(e => e.category == HistoryCategory.Era).Skip(1))
-            Add("NewEra", era);
-        foreach (HistoryEntry marriage in dated.Where(e => e.category == HistoryCategory.Relationship && e.kind == "Spouse").Take(MostMarriages))
-            Add("Marriage", marriage);
-        foreach (HistoryEntry home in dated.Where(e => e.category == HistoryCategory.Settlement && e.kind == SettlementKind.Settled).Take(MostSettlements))
-            Add("NewHome", home);
-        Add("Wealthiest", dated.LastOrDefault(e => e.category == HistoryCategory.Milestone && e.kind == MilestoneKind.Wealth));
-        Add("Largest", dated.LastOrDefault(e => e.category == HistoryCategory.Milestone && e.kind == MilestoneKind.Population));
-        int lastDaysFrom = tick - LastDays * GenDate.TicksPerDay;
-        foreach (HistoryEntry late in dated.Where(e => e.tick >= lastDaysFrom && e.category is not (HistoryCategory.Message or HistoryCategory.Ending)).Reverse().Take(5).Reverse())
-            Add(victory ? "Final" : "LastDays", late);
-        foreach (HistoryEntry ending in dated.Where(e => e.category == HistoryCategory.Ending))
-            Add("Ending", ending);
-        moments.Sort((a, b) => a.entry.tick.CompareTo(b.entry.tick));
     }
 }

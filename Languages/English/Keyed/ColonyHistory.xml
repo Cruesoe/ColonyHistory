@@ -121,27 +121,25 @@
   <ColonyHistory_Score_Difficulty>Difficulty: {0}</ColonyHistory_Score_Difficulty>
   <ColonyHistory_Score_Storyteller>Storyteller: {0}</ColonyHistory_Score_Storyteller>
   <ColonyHistory_Score_Commitment>Commitment mode</ColonyHistory_Score_Commitment>
-  <ColonyHistory_Page_Story>Story</ColonyHistory_Page_Story>
-  <ColonyHistory_Page_StoryTip>The colony's eras and the moments that shaped it.</ColonyHistory_Page_StoryTip>
-  <ColonyHistory_Page_Colonists>Colonists ({0})</ColonyHistory_Page_Colonists>
-  <ColonyHistory_Page_ColonistsTip>Everyone who lived in the colony. Click one to read their story.</ColonyHistory_Page_ColonistsTip>
-  <ColonyHistory_Page_Timeline>Timeline</ColonyHistory_Page_Timeline>
-  <ColonyHistory_Page_TimelineTip>Everything the colony's history recorded, from the start.</ColonyHistory_Page_TimelineTip>
-  <ColonyHistory_NoMoments>No moments were recorded.</ColonyHistory_NoMoments>
-  <ColonyHistory_NoColonists>No colonists could be remembered.</ColonyHistory_NoColonists>
-  <ColonyHistory_Moment_Founded>The beginning</ColonyHistory_Moment_Founded>
-  <ColonyHistory_Moment_FirstLoss>First loss</ColonyHistory_Moment_FirstLoss>
-  <ColonyHistory_Moment_BiggestRaid>Biggest raid</ColonyHistory_Moment_BiggestRaid>
-  <ColonyHistory_Moment_NewEra>A new era</ColonyHistory_Moment_NewEra>
-  <ColonyHistory_Moment_Marriage>A wedding</ColonyHistory_Moment_Marriage>
-  <ColonyHistory_Moment_NewHome>A new home</ColonyHistory_Moment_NewHome>
-  <ColonyHistory_Moment_Wealthiest>At its richest</ColonyHistory_Moment_Wealthiest>
-  <ColonyHistory_Moment_Largest>At its largest</ColonyHistory_Moment_Largest>
-  <ColonyHistory_Moment_LastDays>The last days</ColonyHistory_Moment_LastDays>
-  <ColonyHistory_Moment_Final>The final days</ColonyHistory_Moment_Final>
-  <ColonyHistory_Moment_Ending>The end</ColonyHistory_Moment_Ending>
   <ColonyHistory_Button_Credits>Watch the credits</ColonyHistory_Button_Credits>
   <ColonyHistory_Button_KeepPlaying>Keep playing</ColonyHistory_Button_KeepPlaying>
+  <ColonyHistory_Card_GameOver>Game over</ColonyHistory_Card_GameOver>
+  <ColonyHistory_Card_Victory>Victory</ColonyHistory_Card_Victory>
+  <ColonyHistory_Card_Continue>Click to open the chronicle</ColonyHistory_Card_Continue>
+  <ColonyHistory_Book_ChronicleOf>The chronicle of</ColonyHistory_Book_ChronicleOf>
+  <ColonyHistory_Book_TitlePage>Title page</ColonyHistory_Book_TitlePage>
+  <ColonyHistory_Book_ColonyPage>The colony</ColonyHistory_Book_ColonyPage>
+  <ColonyHistory_Book_RosterPage>Those who lived here</ColonyHistory_Book_RosterPage>
+  <ColonyHistory_Book_End>The end</ColonyHistory_Book_End>
+  <ColonyHistory_Book_Quiet>A quiet year.</ColonyHistory_Book_Quiet>
+  <ColonyHistory_Book_More>...and {0} more in the chronicle tab</ColonyHistory_Book_More>
+  <ColonyHistory_Book_Arrived>{0} arrived</ColonyHistory_Book_Arrived>
+  <ColonyHistory_Book_Died>{0} died</ColonyHistory_Book_Died>
+  <ColonyHistory_Book_Left>{0} left</ColonyHistory_Book_Left>
+  <ColonyHistory_Book_Raid>1 raid</ColonyHistory_Book_Raid>
+  <ColonyHistory_Book_Raids>{0} raids</ColonyHistory_Book_Raids>
+  <ColonyHistory_Book_Discovery>1 discovery</ColonyHistory_Book_Discovery>
+  <ColonyHistory_Book_Discoveries>{0} discoveries</ColonyHistory_Book_Discoveries>
   <ColonyHistory_Status_Dead>Dead</ColonyHistory_Status_Dead>
   <ColonyHistory_Status_DiedOf>Died: {0}</ColonyHistory_Status_DiedOf>
   <ColonyHistory_Status_Kidnapped>Kidnapped</ColonyHistory_Status_Kidnapped>
