@@ -46,7 +46,7 @@ public partial class ColonyHistoryRecord
                         pawns[pawn.ThingID] = pawn;
                 }
             }
-            return pawns.TryGetValue(entry.pawnIds[0], out Pawn found) ? found : null;
+            return pawns.TryGetValue(entry.pawnIds[0], out Pawn? found) ? found : null;
         }
 
         foreach (HistoryEntry entry in entries)

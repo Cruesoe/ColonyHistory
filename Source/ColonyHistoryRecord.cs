@@ -16,6 +16,7 @@ public partial class ColonyHistoryRecord : GameComponent
     private HashSet<string> knownMembers = new();
     private TechLevel lastEra = TechLevel.Undefined;
     private bool initialized;
+    private bool repaired;
 
     public ColonyHistoryRecord(Game game)
     {
@@ -69,6 +70,7 @@ public partial class ColonyHistoryRecord : GameComponent
             knownMembers.Add(pawn.ThingID);
         }
         initialized = true;
+        repaired = true;
         milestonesSeeded = true;
     }
 
@@ -80,7 +82,11 @@ public partial class ColonyHistoryRecord : GameComponent
             Backfill();
             initialized = true;
         }
-        Repair();
+        if (!repaired)
+        {
+            repaired = true;
+            TryBackfill("births and causes of death", Repair);
+        }
         SeedMilestones();
         CheckEra();
     }
@@ -130,6 +136,7 @@ public partial class ColonyHistoryRecord : GameComponent
     public override void ExposeData()
     {
         Scribe_Values.Look(ref initialized, "initialized");
+        Scribe_Values.Look(ref repaired, "repaired");
         Scribe_Values.Look(ref lastEra, "lastEra", TechLevel.Undefined);
         Scribe_Collections.Look(ref entries, "entries", LookMode.Deep);
         Scribe_Collections.Look(ref knownMembers, "knownMembers", LookMode.Value);

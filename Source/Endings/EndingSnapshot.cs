@@ -111,9 +111,8 @@ public class EndingSnapshot
         Stat(HistoryLooks.WealthTex, "ColonyHistory_Stat_Wealth", peak > wealth + 1f
             ? "ColonyHistory_WealthWithPeak".Translate(wealth.ToStringMoney(), peak.ToStringMoney()).ToString()
             : wealth.ToStringMoney(), entries.Where(e => e.category == HistoryCategory.Milestone && e.kind == MilestoneKind.Wealth).ToList());
-        // The game's own peak also counts slaves and quest lodgers, so a named list sets the number when there is one
         List<StatPerson> peakPeople = PeakMembers(entries, out int peakTick);
-        int peakCount = peakPeople.Count > 0 ? peakPeople.Count : Math.Max(record?.PeakPopulation ?? 0, vanilla.greatestPopulation);
+        int peakCount = peakPeople.Count > 0 ? peakPeople.Count : Math.Max(record?.PeakPopulation ?? 0, ColonyHistoryRecord.Population());
         EndingStat largest = Stat(HistoryLooks.ColonistsTex, "ColonyHistory_Stat_PeakColonists", peakCount.ToString());
         if (peakPeople.Count > 0)
         {
@@ -138,9 +137,10 @@ public class EndingSnapshot
         return stat;
     }
 
-    // Who was in the colony when the record counts the most members at once
+    // Who was in the colony when the record counts the most colonists at once; slaves are left out
     private List<StatPerson> PeakMembers(List<HistoryEntry> entries, out int peakTick)
     {
+        HashSet<string> slaves = new(colonists.Where(c => c.pawn.IsSlave).Select(c => c.pawn.ThingID));
         HashSet<string> now = new();
         HashSet<string> best = new();
         Dictionary<string, string> names = new();
@@ -150,7 +150,7 @@ public class EndingSnapshot
             string id = entry.pawnIds[0];
             if (entry.pawnNames.Count > 0)
                 names[id] = entry.pawnNames[0];
-            if (entry.category == HistoryCategory.Arrival)
+            if (entry.category == HistoryCategory.Arrival && !slaves.Contains(id))
             {
                 now.Add(id);
                 if (now.Count > best.Count)
@@ -170,7 +170,7 @@ public class EndingSnapshot
             EndingColonist? colonist = colonists.FirstOrDefault(c => c.pawn.ThingID == id);
             people.Add(new StatPerson
             {
-                name = colonist?.name ?? (names.TryGetValue(id, out string name) ? name : id),
+                name = colonist?.name ?? (names.TryGetValue(id, out string? name) ? name! : id),
                 status = colonist?.status ?? "",
                 colonist = colonist,
             });
