@@ -109,12 +109,15 @@ public class EndingSnapshot
         Stat(HistoryLooks.WealthTex, "ColonyHistory_Stat_Wealth", peak > wealth + 1f
             ? "ColonyHistory_WealthWithPeak".Translate(wealth.ToStringMoney(), peak.ToStringMoney()).ToString()
             : wealth.ToStringMoney(), entries.Where(e => e.category == HistoryCategory.Milestone && e.kind == MilestoneKind.Wealth).ToList());
-        EndingStat largest = Stat(HistoryLooks.ColonistsTex, "ColonyHistory_Stat_PeakColonists", Math.Max(record?.PeakPopulation ?? 0, vanilla.greatestPopulation).ToString());
-        largest.people = PeakMembers(entries, out int peakTick);
-        if (largest.people.Count == 0)
-            largest.people = null;
-        else
-            largest.listTitle = "ColonyHistory_Stat_PeakColonistsList".Translate(largest.people.Count, HistoryDates.Full(peakTick));
+        // The game's own peak also counts slaves and quest lodgers, so a named list sets the number when there is one
+        List<StatPerson> peakPeople = PeakMembers(entries, out int peakTick);
+        int peakCount = peakPeople.Count > 0 ? peakPeople.Count : Math.Max(record?.PeakPopulation ?? 0, vanilla.greatestPopulation);
+        EndingStat largest = Stat(HistoryLooks.ColonistsTex, "ColonyHistory_Stat_PeakColonists", peakCount.ToString());
+        if (peakPeople.Count > 0)
+        {
+            largest.people = peakPeople;
+            largest.listTitle = "ColonyHistory_Stat_PeakColonistsList".Translate(peakCount, HistoryDates.Full(peakTick));
+        }
         Stat(HistoryLooks.Icon(HistoryCategory.Raid), "ColonyHistory_Stat_Raids", Math.Max(raids.Count, vanilla.numRaidsEnemy).ToString(), raids);
         Stat(HistoryLooks.Icon(HistoryCategory.Death), "ColonyHistory_Stat_Deaths", Math.Max(deaths.Count, vanilla.colonistsKilled).ToString(), deaths);
         Stat(HistoryLooks.Icon(HistoryCategory.Research), "ColonyHistory_Stat_Research", research.Count.ToString(), research);

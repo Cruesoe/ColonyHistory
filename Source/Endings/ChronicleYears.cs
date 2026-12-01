@@ -21,6 +21,7 @@ public static class ChronicleYears
             years.Add(new ChronicleYear { year = year, label = year.ToString() });
         List<HistoryEntry>[] raids = new List<HistoryEntry>[years.Count];
         int[] arrived = new int[years.Count];
+        int[] born = new int[years.Count];
         int[] died = new int[years.Count];
         int[] left = new int[years.Count];
         int[] raided = new int[years.Count];
@@ -32,6 +33,9 @@ public static class ChronicleYears
                 continue;
             switch (entry.category)
             {
+                case HistoryCategory.Arrival when entry.kind == ArrivalKind.Born:
+                    born[index]++;
+                    break;
                 case HistoryCategory.Arrival when entry.kind != ArrivalKind.Founder:
                     arrived[index]++;
                     break;
@@ -61,7 +65,7 @@ public static class ChronicleYears
             year.candidates.Clear();
             year.candidates.AddRange(sorted);
             year.eras = ErasIn(eras, year.year);
-            year.summary = Summary(arrived[i], died[i], left[i], raided[i], researched[i]);
+            year.summary = Summary(arrived[i], born[i], died[i], left[i], raided[i], researched[i]);
         }
         return years;
     }
@@ -91,11 +95,13 @@ public static class ChronicleYears
         return string.Join(" – ", labels);
     }
 
-    private static string Summary(int arrived, int died, int left, int raids, int research)
+    private static string Summary(int arrived, int born, int died, int left, int raids, int research)
     {
         List<string> parts = new();
         if (arrived > 0)
             parts.Add("ColonyHistory_Book_Arrived".Translate(arrived));
+        if (born > 0)
+            parts.Add("ColonyHistory_Book_Born".Translate(born));
         if (died > 0)
             parts.Add("ColonyHistory_Book_Died".Translate(died));
         if (left > 0)

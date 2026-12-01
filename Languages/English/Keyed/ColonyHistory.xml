@@ -129,6 +129,7 @@
   <ColonyHistory_Book_Quiet>A quiet year.</ColonyHistory_Book_Quiet>
   <ColonyHistory_Book_More>...and {0} more in the chronicle tab</ColonyHistory_Book_More>
   <ColonyHistory_Book_Arrived>{0} arrived</ColonyHistory_Book_Arrived>
+  <ColonyHistory_Book_Born>{0} born</ColonyHistory_Book_Born>
   <ColonyHistory_Book_Died>{0} died</ColonyHistory_Book_Died>
   <ColonyHistory_Book_Left>{0} left</ColonyHistory_Book_Left>
   <ColonyHistory_Book_Raid>1 raid</ColonyHistory_Book_Raid>
