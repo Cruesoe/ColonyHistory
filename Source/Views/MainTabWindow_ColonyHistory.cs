@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using RimWorld;
-using UIRethemed.Core;
 using UnityEngine;
 using Verse;
 
@@ -20,7 +19,6 @@ public class MainTabWindow_ColonyHistory : MainTabWindow
     private const string SearchControl = "ColonyHistory_Search";
 
     // Session lifetime, from translations only
-    private static string? failed;
     private static string? searchHint;
     private static string? searchTitle;
     private static string? searchTip;
@@ -40,6 +38,7 @@ public class MainTabWindow_ColonyHistory : MainTabWindow
 
     private static bool sideFolded;
     private static readonly object[] tickGroups = Boxed();
+    private static readonly Func<List<Choice>> colonistChoices = ColonistChoices;
 
     private readonly Action draw;
     private readonly Action close;
@@ -55,10 +54,12 @@ public class MainTabWindow_ColonyHistory : MainTabWindow
     {
         doWindowBackground = false;
         draw = DrawContents;
-        close = () => Failsafe.Later(() => Find.MainTabsRoot.EscapeCurrentTab());
+        close = () => Find.MainTabsRoot.EscapeCurrentTab();
     }
 
     protected override float Margin => 0f;
+
+    private static Skin S => Skin.Current;
 
     public override Vector2 RequestedTabSize
     {
@@ -77,7 +78,6 @@ public class MainTabWindow_ColonyHistory : MainTabWindow
 
     public override void PreOpen()
     {
-        failed ??= "ColonyHistory_Failed".Translate();
         searchHint ??= "ColonyHistory_SearchHint".Translate();
         searchTitle ??= "ColonyHistory_Search".Translate();
         searchTip ??= "ColonyHistory_SearchTip".Translate();
@@ -103,10 +103,10 @@ public class MainTabWindow_ColonyHistory : MainTabWindow
     public override void PostOpen()
     {
         base.PostOpen();
-        openedAt = ThemeMotion.Now;
+        openedAt = S.Now;
     }
 
-    private float Age => ThemeMotion.On ? ThemeMotion.Now - openedAt : float.MaxValue;
+    private float Age => S.Animates ? S.Now - openedAt : float.MaxValue;
 
     public override void DoWindowContents(Rect inRect)
     {
@@ -117,48 +117,46 @@ public class MainTabWindow_ColonyHistory : MainTabWindow
             searchFound = "ColonyHistory_SearchFound".Translate(HistoryView.shownCount);
         }
         inner = inRect;
-        if (Failsafe.Failed(Part))
-        {
-            Rounded.WindowBackground(inRect, Corners.TopRight);
-            CoreWidgets.Empty(inRect, failed);
-            return;
-        }
+        if (S.Failed(Part))
+            Skin.FallBack(null);
         try
         {
-            Failsafe.Run(Part, draw);
+            if (!S.Run(Part, draw))
+                Skin.FallBack(null);
         }
-        finally
+        catch (Exception ex) when (Skin.Themed)
         {
-            Theme.CloseScrolls();
-            Theme.Reset();
+            Skin.FallBack(ex);
         }
     }
 
     private void DrawContents()
     {
-        SearchField.StopOnClickAway();
-        Rounded.WindowBackground(inner, Corners.TopRight);
+        Skin s = S;
+        s.StopSearchOnClickAway();
+        s.WindowBackground(inner);
         Rect rect = inner.ContractedBy(Pad);
         Rect titleBar = new(rect.x, rect.y, rect.width, TitleHeight);
         TitleBar(titleBar);
         Rect body = new(rect.x, titleBar.yMax + Pad, rect.width, rect.yMax - titleBar.yMax - Pad);
-        float side = SidePanel.Width(sideFolded, SideWidth);
+        float side = s.SideWidth(sideFolded, SideWidth);
         Rect sideRect = new(body.x, body.y, side, body.height);
-        if (SidePanel.Begin(sideRect, filtersTitle, HistoryLooks.FiltersTex, ref sideFolded, SidePanel.Side.Left, out Rect sideInner, out _, out _))
+        if (s.SidePanel(sideRect, filtersTitle!, HistoryLooks.FiltersTex, ref sideFolded, out Rect sideInner))
             Filters(sideInner);
         Rect listRect = new(sideRect.xMax + Pad, body.y, body.xMax - sideRect.xMax - Pad, body.height);
-        Rect listInner = CoreWidgets.Panel(listRect, HistoryView.filter.pawnId == null ? title : HistoryView.filter.pawnName, HistoryLooks.TimelineTex);
+        Rect listInner = s.Panel(listRect, HistoryView.filter.pawnId == null ? title : HistoryView.filter.pawnName, HistoryLooks.TimelineTex);
         list.Draw(listInner, HistoryView.rows, empty!);
     }
 
     private void TitleBar(Rect rect)
     {
-        Rect room = CoreWidgets.TitleBar(rect, HistoryLooks.TitleTex, title, Age, close, ColonyHistoryMod.Instance);
+        Skin s = S;
+        Rect room = s.TitleBar(rect, HistoryLooks.TitleTex, title, Age, close);
         float y = Mathf.Round(rect.center.y - ControlHeight / 2f);
         TimelineFilter filter = HistoryView.filter;
         float right = room.xMax;
-        Texture2D sortIcon = filter.newestFirst ? CoreWidgets.SortDescendingTex : CoreWidgets.SortAscendingTex;
-        if (CoreWidgets.TitleTool(rect, ref right, sortIcon, filter.newestFirst ? newestTitle : oldestTitle, sortTip))
+        Texture2D? sortIcon = s.Icon(filter.newestFirst ? "sort-descending" : "sort-ascending");
+        if (s.TitleTool(rect, ref right, sortIcon, filter.newestFirst ? newestTitle! : oldestTitle!, sortTip!))
         {
             filter.newestFirst = !filter.newestFirst;
             list.ToTop();
@@ -166,19 +164,20 @@ public class MainTabWindow_ColonyHistory : MainTabWindow
         }
         float searchWidth = Mathf.Clamp(right - 4f - room.x - 32f, MinSearchWidth, MaxSearchWidth);
         Rect search = new(right - searchWidth, y, searchWidth, ControlHeight);
-        if (SearchField.Draw(search, ref filter.search, SearchControl, searchHint, searchFound))
+        if (s.Search(search, ref filter.search, SearchControl, searchHint!, searchFound))
         {
             list.ToTop();
             HistoryView.SetDirty();
         }
-        CoreWidgets.Tip(search, searchTitle, searchTip);
-        CoreWidgets.SummaryStrip(new Rect(room.x + 16f, y, search.x - 12f - room.x - 16f, ControlHeight), HistoryView.stats);
+        s.Tip(search, searchTitle!, searchTip);
+        s.SummaryStrip(new Rect(room.x + 16f, y, search.x - 12f - room.x - 16f, ControlHeight), HistoryView.stats);
     }
 
     private void Filters(Rect rect)
     {
+        Skin s = S;
         float height = FiltersHeight();
-        Rect view = Theme.BeginScroll(rect, ref sideScroll, height);
+        Rect view = s.BeginScroll(rect, ref sideScroll, height);
         float y = 0f;
         float width = view.width;
         TimelineFilter filter = HistoryView.filter;
@@ -192,64 +191,66 @@ public class MainTabWindow_ColonyHistory : MainTabWindow
         }
 
         y += 8f;
-        CoreWidgets.Section(ref y, 0f, width, colonistTitle);
+        s.Section(ref y, 0f, width, colonistTitle!);
         Rect pick = new(0f, y + 2f, width, ControlHeight);
         string current = filter.pawnId == null ? everyone! : filter.pawnName;
-        if (CoreWidgets.Button(pick, current, HistoryLooks.ColonistsTex, Theme.HighlightGray, true, colonistTip, GameFont.Small, colonistTitle, filter.pawnId != null))
+        if (s.Button(pick, current, HistoryLooks.ColonistsTex, s.Gray, true, colonistTip, colonistTitle, filter.pawnId != null))
         {
             Rect under = UI.GUIToScreenRect(pick);
-            Failsafe.Later(() => Find.WindowStack.Add(new ChoiceMenu(colonistTitle, HistoryLooks.ColonistsTex, ColonistChoices, under)));
+            s.Later(() => S.OpenChoices(colonistTitle!, HistoryLooks.ColonistsTex, colonistChoices, under));
         }
         y = pick.yMax + 10f;
 
-        CoreWidgets.Section(ref y, 0f, width, erasTitle);
+        s.Section(ref y, 0f, width, erasTitle!);
         for (int i = 0; i < HistoryView.eras.Count; i++)
         {
             EraRow(new Rect(0f, y, width, FilterRow), HistoryView.eras[i], HistoryView.eraDays[i]);
             y += FilterRow + 2f;
         }
-        Theme.EndScroll();
+        s.EndScroll();
     }
 
     private static float FiltersHeight() => 24f + HistoryLooks.Categories.Length * (FilterRow + 2f) + 8f + 24f + ControlHeight + 12f + 24f + HistoryView.eras.Count * (FilterRow + 2f) + 4f;
 
     private static void SectionWithButtons(ref float y, float width, string title)
     {
-        float buttonWidth = Mathf.Max(CoreWidgets.Width(allLabel!), CoreWidgets.Width(noneLabel!)) + 16f;
+        Skin s = S;
+        float buttonWidth = Mathf.Max(s.TextWidth(allLabel!), s.TextWidth(noneLabel!)) + 16f;
         Rect none = new(width - buttonWidth, y + 1f, buttonWidth, 22f);
         Rect all = new(none.x - 4f - buttonWidth, y + 1f, buttonWidth, 22f);
         HashSet<HistoryCategory> hidden = HistoryView.filter.hidden;
-        if (CoreWidgets.Button(all, allLabel!, null, Theme.HighlightGray, hidden.Count > 0))
+        if (s.Button(all, allLabel!, null, s.Gray, hidden.Count > 0))
         {
             hidden.Clear();
             HistoryView.SetDirty();
         }
-        if (CoreWidgets.Button(none, noneLabel!, null, Theme.HighlightGray, hidden.Count < HistoryLooks.Categories.Length))
+        if (s.Button(none, noneLabel!, null, s.Gray, hidden.Count < HistoryLooks.Categories.Length))
         {
             hidden.UnionWith(HistoryLooks.Categories);
             HistoryView.SetDirty();
         }
         float sectionY = y;
-        CoreWidgets.Section(ref sectionY, 0f, all.x - 4f, title);
+        s.Section(ref sectionY, 0f, all.x - 4f, title);
         y = sectionY;
     }
 
     private static void CategoryRow(Rect rect, HistoryCategory category)
     {
+        Skin s = S;
         HashSet<HistoryCategory> hidden = HistoryView.filter.hidden;
         bool on = !hidden.Contains(category);
         Color accent = HistoryLooks.Color(category);
-        float hover = ThemeMotion.Hover(rect, 52817 + (int)category, Mouse.IsOver(rect));
-        if (hover > 0f)
-            Rounded.Fill(rect, new Color(1f, 1f, 1f, 0.05f * hover));
+        s.HoverFill(rect, 52817 + (int)category);
         Rect tick = new(rect.x + 2f, rect.y + 1f, 24f, 24f);
-        bool? picked = CoreWidgets.Tick(tick, tickGroups[(int)category], on, accent);
-        CoreWidgets.DrawIcon(new Rect(tick.xMax + 6f, rect.y + 4f, 18f, 18f), HistoryLooks.Icon(category), on ? accent : Theme.TextFaint);
+        bool? picked = s.Tick(tick, tickGroups[(int)category], on, accent);
+        Texture2D? icon = HistoryLooks.Icon(category);
+        s.DrawIcon(new Rect(tick.xMax + 6f, rect.y + 4f, 18f, 18f), icon, on ? accent : s.TextFaint);
+        float labelX = icon == null ? tick.xMax + 6f : tick.xMax + 30f;
         float countWidth = 48f;
-        Rect label = new(tick.xMax + 30f, rect.y, rect.width - tick.xMax - 30f - countWidth, rect.height);
-        Theme.LabelTruncated(label, HistoryLooks.Label(category), TextAnchor.MiddleLeft, on ? Theme.TextBright : Theme.TextDim);
-        Theme.Label(new Rect(rect.xMax - countWidth - 4f, rect.y, countWidth, rect.height), HistoryView.totals[(int)category].ToString(), TextAnchor.MiddleRight, Theme.TextDim);
-        CoreWidgets.Tip(rect, HistoryLooks.Label(category), HistoryLooks.Tip(category));
+        Rect label = new(labelX, rect.y, rect.xMax - labelX - countWidth, rect.height);
+        s.LabelTruncated(label, HistoryLooks.Label(category), TextAnchor.MiddleLeft, on ? (icon == null ? accent : s.TextBright) : s.TextDim);
+        s.Label(new Rect(rect.xMax - countWidth - 4f, rect.y, countWidth, rect.height), HistoryView.totalTexts[(int)category], TextAnchor.MiddleRight, s.TextDim);
+        s.Tip(rect, HistoryLooks.Label(category), HistoryLooks.Tip(category));
         bool clicked = picked.HasValue || Widgets.ButtonInvisible(new Rect(tick.xMax, rect.y, rect.xMax - tick.xMax, rect.height));
         if (!clicked)
             return;
@@ -262,15 +263,16 @@ public class MainTabWindow_ColonyHistory : MainTabWindow
 
     private static void EraRow(Rect rect, EraSpan era, string days)
     {
+        Skin s = S;
         TimelineFilter filter = HistoryView.filter;
         bool selected = filter.era == era;
-        Color color = Theme.TechColor(era.level);
-        float hover = CoreWidgets.ListRow(rect, selected, false, color);
-        Theme.Fill(new Rect(rect.x + 4f, rect.y + 5f, 6f, rect.height - 10f), color);
-        float dayWidth = Mathf.Min(CoreWidgets.Width(days) + 4f, rect.width * 0.45f);
-        Theme.LabelTruncated(new Rect(rect.x + 16f, rect.y, rect.width - 24f - dayWidth, rect.height), era.label, TextAnchor.MiddleLeft, era.current ? Color.white : Color.Lerp(Theme.TextBright, Color.white, hover));
-        Theme.Label(new Rect(rect.xMax - dayWidth - 4f, rect.y, dayWidth, rect.height), days, TextAnchor.MiddleRight, era.current ? Theme.TextYellow : Theme.TextDim);
-        CoreWidgets.Tip(rect, era.label, eraTip);
+        Color color = s.TechColor(era.level);
+        float hover = s.ListRow(rect, selected, false, color);
+        s.Fill(new Rect(rect.x + 4f, rect.y + 5f, 6f, rect.height - 10f), color);
+        float dayWidth = Mathf.Min(s.TextWidth(days) + 4f, rect.width * 0.45f);
+        s.LabelTruncated(new Rect(rect.x + 16f, rect.y, rect.width - 24f - dayWidth, rect.height), era.label, TextAnchor.MiddleLeft, era.current ? Color.white : Color.Lerp(s.TextBright, Color.white, hover));
+        s.Label(new Rect(rect.xMax - dayWidth - 4f, rect.y, dayWidth, rect.height), days, TextAnchor.MiddleRight, era.current ? s.TextYellow : s.TextDim);
+        s.Tip(rect, era.label, eraTip);
         if (Widgets.ButtonInvisible(rect))
         {
             filter.era = selected ? null : era;
@@ -286,27 +288,28 @@ public class MainTabWindow_ColonyHistory : MainTabWindow
         return groups;
     }
 
-    private static List<ChoiceSection> ColonistChoices()
+    private static List<Choice> ColonistChoices()
     {
         TimelineFilter filter = HistoryView.filter;
-        ChoiceSection section = new();
-        section.items.Add(new ChoiceItem
+        List<Choice> choices = new()
         {
-            label = everyone,
-            icon = HistoryLooks.ColonistsTex,
-            on = filter.pawnId == null,
-            action = () =>
+            new Choice
             {
-                filter.pawnId = null;
-                filter.pawnName = "";
-                HistoryView.SetDirty();
+                label = everyone!,
+                on = filter.pawnId == null,
+                action = () =>
+                {
+                    filter.pawnId = null;
+                    filter.pawnName = "";
+                    HistoryView.SetDirty();
+                },
             },
-        });
+        };
         List<ColonistChoice> colonists = HistoryView.colonists;
         for (int i = 0; i < colonists.Count; i++)
         {
             ColonistChoice choice = colonists[i];
-            section.items.Add(new ChoiceItem
+            choices.Add(new Choice
             {
                 label = choice.name,
                 count = choice.count.ToString(),
@@ -320,6 +323,6 @@ public class MainTabWindow_ColonyHistory : MainTabWindow
                 },
             });
         }
-        return new List<ChoiceSection> { section };
+        return choices;
     }
 }

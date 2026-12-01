@@ -1,105 +1,84 @@
-using System;
-using System.Collections.Generic;
-using ColonyHistory.Views;
-using UIRethemed.Core;
 using UnityEngine;
 using Verse;
 
 namespace ColonyHistory;
 
+// The vanilla settings page; the UI Rethemed add-on draws its own
 [StaticConstructorOnStartup]
 public static class SettingsPage
 {
-    private const string WindowKey = "Window";
-    private const string EndingsKey = "Endings";
-    private const float Gap = 12f;
-
-    private static readonly Texture2D WindowTex = CoreWidgets.Icon("frame-corners");
-    // Every card starts open; a player's collapse lasts for the session
-    private static readonly HashSet<string> open = new() { WindowKey, EndingsKey };
-    private static readonly SettingsCards cards = new("ColonyHistory", () => open);
-    private static readonly Func<float, float, float> leftCards = LeftCards;
-    private static readonly Func<float, float, float> rightCards = RightCards;
-    private static readonly Action<Listing_Standard> windowCard = WindowCard;
-    private static readonly Action<Listing_Standard> endingsCard = EndingsCard;
+    private const float Gap = 24f;
+    private static readonly Listing_Standard left = new();
+    private static readonly Listing_Standard right = new();
 
     // Session lifetime, from translations only
-    private static readonly string tabName = "ColonyHistory_Settings_TabName".Translate();
     private static readonly string windowTitle = "ColonyHistory_Settings_Window".Translate();
     private static readonly string endingsTitle = "ColonyHistory_Settings_Endings".Translate();
+    private static readonly string fitWidth = "ColonyHistory_Settings_FitWidth".Translate();
+    private static readonly string fitWidthTip = "ColonyHistory_Settings_FitWidthTip".Translate();
+    private static readonly string fitHeight = "ColonyHistory_Settings_FitHeight".Translate();
+    private static readonly string fitHeightTip = "ColonyHistory_Settings_FitHeightTip".Translate();
+    private static readonly string widthTip = "ColonyHistory_Settings_WidthTip".Translate();
+    private static readonly string heightTip = "ColonyHistory_Settings_HeightTip".Translate();
     private static readonly string gameOverLabel = "ColonyHistory_Settings_GameOver".Translate();
     private static readonly string gameOverTip = "ColonyHistory_Settings_GameOverTip".Translate();
     private static readonly string victoryLabel = "ColonyHistory_Settings_Victory".Translate();
     private static readonly string victoryTip = "ColonyHistory_Settings_VictoryTip".Translate();
     private static readonly string resetLabel = "ColonyHistory_Settings_Reset".Translate();
-    private static readonly string resetTip = "ColonyHistory_Settings_ResetTip".Translate();
-    private static readonly string resetNothing = "ColonyHistory_Settings_ResetNothing".Translate();
-    private static readonly string bothOn = "ColonyHistory_Settings_EndingsBoth".Translate();
-    private static readonly string gameOverOnly = "ColonyHistory_Settings_EndingsGameOver".Translate();
-    private static readonly string victoryOnly = "ColonyHistory_Settings_EndingsVictory".Translate();
-    private static readonly string neither = "ColonyHistory_Settings_EndingsNeither".Translate();
 
-    private static Vector2 leftScroll;
-    private static float leftHeight;
-    private static Vector2 rightScroll;
-    private static float rightHeight;
-    // The window card's summary, rebuilt when the size settings change
-    private static string sizeSummary = "";
-    private static (bool, float, bool, float) sizeKey;
-
-    private static ColonyHistorySettings Settings => ColonyHistoryMod.Settings;
+    // Rebuilt only when the value it shows changes
+    private static string widthLabel = "";
+    private static float widthShown = -1f;
+    private static string heightLabel = "";
+    private static float heightShown = -1f;
 
     public static void Draw(Rect rect)
     {
+        ColonyHistorySettings settings = ColonyHistoryMod.Settings;
+        WindowSize size = settings.size;
+        Relabel(size);
         float half = Mathf.Floor((rect.width - Gap) / 2f);
-        try
-        {
-            leftHeight = cards.Column(new Rect(rect.x, rect.y, half, rect.height), ref leftScroll, leftHeight, leftCards);
-            rightHeight = cards.Column(new Rect(rect.xMax - half, rect.y, half, rect.height), ref rightScroll, rightHeight, rightCards);
-        }
-        finally
-        {
-            Theme.CloseScrolls();
-            Theme.Reset();
-        }
-        cards.Finish();
-    }
 
-    private static float LeftCards(float y, float width) => cards.Card(y, width, WindowKey, WindowTex, windowTitle, SizeSummary(), windowCard);
+        left.Begin(new Rect(rect.x, rect.y, half, rect.height));
+        Heading(left, windowTitle);
+        left.CheckboxLabeled(fitWidth, ref size.fitWidth, fitWidthTip);
+        if (!size.fitWidth)
+            size.widthScale = Mathf.Round(left.SliderLabeled(widthLabel, size.widthScale, size.widthRange.min, size.widthRange.max, 0.6f, widthTip) * 100f) / 100f;
+        left.CheckboxLabeled(fitHeight, ref size.fitHeight, fitHeightTip);
+        if (!size.fitHeight)
+            size.heightScale = Mathf.Round(left.SliderLabeled(heightLabel, size.heightScale, size.heightRange.min, size.heightRange.max, 0.6f, heightTip) * 100f) / 100f;
+        if (!size.IsDefault && left.ButtonText(resetLabel, null, 0.3f))
+            settings.ResetWindow();
+        left.End();
 
-    private static string SizeSummary()
-    {
-        TabSize size = Settings.size;
-        (bool, float, bool, float) key = (size.fitWidth, size.widthScale, size.fitHeight, size.heightScale);
-        if (sizeSummary.Length == 0 || key != sizeKey)
-        {
-            sizeKey = key;
-            sizeSummary = size.Summary;
-        }
-        return sizeSummary;
-    }
-
-    private static float RightCards(float y, float width) => cards.Card(y, width, EndingsKey, HistoryLooks.ScoreTex, endingsTitle, EndingsSummary(), endingsCard);
-
-    private static string EndingsSummary() => Settings.gameOverScreen
-        ? Settings.victoryScreen ? bothOn : gameOverOnly
-        : Settings.victoryScreen ? victoryOnly : neither;
-
-    private static void WindowCard(Listing_Standard listing)
-    {
-        listing.ColumnWidth -= 2f;
-        Settings.size.DoSettings(listing, tabName, cards);
-        if (SettingsCards.ResetButton(listing, resetLabel, !Settings.size.IsDefault, resetTip, resetNothing))
-            Settings.ResetWindow();
-    }
-
-    private static void EndingsCard(Listing_Standard listing)
-    {
-        listing.ColumnWidth -= 2f;
-        ColonyHistorySettings settings = Settings;
-        SettingsCards.Tick(listing, HistoryLooks.LostTex, Theme.TextDim, gameOverLabel, ref settings.gameOverScreen, gameOverTip, true);
-        SettingsCards.Tick(listing, HistoryLooks.ScoreTex, Theme.TextDim, victoryLabel, ref settings.victoryScreen, victoryTip, true);
-        if (SettingsCards.ResetButton(listing, resetLabel, !settings.gameOverScreen || !settings.victoryScreen, resetTip, resetNothing))
+        right.Begin(new Rect(rect.xMax - half, rect.y, half, rect.height));
+        Heading(right, endingsTitle);
+        right.CheckboxLabeled(gameOverLabel, ref settings.gameOverScreen, gameOverTip);
+        right.CheckboxLabeled(victoryLabel, ref settings.victoryScreen, victoryTip);
+        if ((!settings.gameOverScreen || !settings.victoryScreen) && right.ButtonText(resetLabel, null, 0.3f))
             settings.ResetEndings();
+        right.End();
+    }
+
+    private static void Heading(Listing_Standard listing, string title)
+    {
+        Text.Font = GameFont.Medium;
+        listing.Label(title);
+        Text.Font = GameFont.Small;
+        listing.GapLine();
+    }
+
+    private static void Relabel(WindowSize size)
+    {
+        if (size.widthScale != widthShown)
+        {
+            widthShown = size.widthScale;
+            widthLabel = "ColonyHistory_Settings_Width".Translate(widthShown.ToStringPercent());
+        }
+        if (size.heightScale != heightShown)
+        {
+            heightShown = size.heightScale;
+            heightLabel = "ColonyHistory_Settings_Height".Translate(heightShown.ToStringPercent());
+        }
     }
 }

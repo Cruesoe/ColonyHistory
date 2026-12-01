@@ -100,7 +100,7 @@ public class EndingSnapshot
         Stat(HistoryLooks.Icon(HistoryCategory.Settlement), "ColonyHistory_Stat_Settlements", entries.Count(e => e.category == HistoryCategory.Settlement && e.kind is SettlementKind.Founded or SettlementKind.Settled).ToString());
     }
 
-    private void Stat(Texture2D icon, string key, string value)
+    private void Stat(Texture2D? icon, string key, string value)
     {
         stats.Add(new EndingStat { icon = icon, label = key.Translate(), value = value, tip = (key + "Tip").Translate() });
     }

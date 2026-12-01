@@ -15,11 +15,6 @@
       <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
       <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
     </li>
-    <li>
-      <packageId>LazyFridayStudio.UIRethemed.Core</packageId>
-      <displayName>[LFS] UI Rethemed - Core</displayName>
-      <steamWorkshopUrl>steam://url/CommunityFilePage/3832843406</steamWorkshopUrl>
-    </li>
   </modDependencies>
   <loadAfter>
     <li>Ludeon.RimWorld</li>
@@ -29,7 +24,7 @@
   <incompatibleWith>
     <li>cruesoe.colonyepitaph</li>
   </incompatibleWith>
-  <description>Keeps a dated record of everything that happens to your colony, from its founding to its end, and tells its story when the game ends, in the look of the UI Rethemed mods.
+  <description>Keeps a dated record of everything that happens to your colony, from its founding to its end, and tells its story when the game ends. It takes on the look of the UI Rethemed mods when UI Rethemed - Core is active.
 
 The record holds every letter and message, finished research, eras reached, deaths, colonists joining and leaving, marriages, engagements and bonds, settlements founded or abandoned, enemy raids with their strength, and wealth and population milestones. Unlike the vanilla History tab, nothing is ever dropped.
 
@@ -37,5 +32,5 @@ The Chronicle tab shows it all as a timeline grouped by year and quadrum, with e
 
 When the colony is lost, the game fades to its story instead of the game-over letter: the moments that shaped it, its eras, its stats, and everyone who lived there, each with their own page and timeline. The letter's choices are on the screen. A victory (the ship, royal ascent, the archonexus, the cerebrex core or the void) shows the same story with a score, built from how fast the colony won, who survived, who died, the difficulty and the storyteller. The score is fixed at the first victory. The credits are a button on the screen. Either screen can be turned off in the mod settings.
 
-Needs UI Rethemed - Core. Replaces Colony Epitaph. Safe to add to an existing save: on its first load it fills in what the save still holds, marked as reconstructed.</description>
+Replaces Colony Epitaph. Safe to add to an existing save: on its first load it fills in what the save still holds, marked as reconstructed.</description>
 </ModMetaData>

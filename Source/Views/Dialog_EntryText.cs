@@ -1,10 +1,9 @@
-using UIRethemed.Core;
 using UnityEngine;
 using Verse;
 
 namespace ColonyHistory.Views;
 
-public class Dialog_EntryText : ThemedPopup
+public class Dialog_EntryText : HistoryPopup
 {
     private readonly HistoryEntry entry;
     private readonly EntryText text;
@@ -25,18 +24,22 @@ public class Dialog_EntryText : ThemedPopup
 
     protected override string Part => "Colony History";
 
-    protected override void Contents(Rect inRect)
+    protected override Texture2D? TitleIcon => HistoryLooks.Icon(entry.category);
+
+    protected override string Title => text.text;
+
+    protected override void Contents(Rect body)
     {
-        Rect body = TitleBar(inRect, HistoryLooks.Icon(entry.category), text.text, null, null);
-        float width = body.width - Theme.ScrollBarRoom;
+        Skin s = Skin.Current;
+        float width = body.width - Skin.ScrollBarRoom;
         if (bodyHeight < 0f)
         {
             Text.Font = GameFont.Small;
             bodyHeight = Text.CalcHeight(text.tipBody, width) + 8f;
         }
-        Rect view = Theme.BeginScroll(body, ref scroll, bodyHeight);
+        Rect view = s.BeginScroll(body, ref scroll, bodyHeight);
         float y = 0f;
-        CoreWidgets.Wrapped(ref y, 0f, view.width, text.tipBody, Theme.TextBright);
-        Theme.EndScroll();
+        s.Wrapped(ref y, 0f, view.width, text.tipBody, s.TextBright);
+        s.EndScroll();
     }
 }

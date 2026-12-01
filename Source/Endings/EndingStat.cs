@@ -10,7 +10,7 @@ namespace ColonyHistory.Endings;
 
 public class EndingStat
 {
-    public Texture2D icon = null!;
+    public Texture2D? icon;
     public string label = "";
     public string value = "";
     public string tip = "";

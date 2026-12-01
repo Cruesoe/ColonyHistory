@@ -65,7 +65,6 @@
   <ColonyHistory_Category_Ending>Endings</ColonyHistory_Category_Ending>
   <ColonyHistory_Category_EndingTip>Victories and the colony's falls.</ColonyHistory_Category_EndingTip>
 
-  <ColonyHistory_Failed>The history couldn't be shown. Reload it from UI Rethemed - Core's settings.</ColonyHistory_Failed>
   <ColonyHistory_Empty>Nothing to show.</ColonyHistory_Empty>
   <ColonyHistory_Search>Search</ColonyHistory_Search>
   <ColonyHistory_SearchHint>Search the history...</ColonyHistory_SearchHint>
@@ -167,6 +166,14 @@
 
   <ColonyHistory_Settings_TabName>chronicle</ColonyHistory_Settings_TabName>
   <ColonyHistory_Settings_Window>Window</ColonyHistory_Settings_Window>
+  <ColonyHistory_Settings_FitWidth>Fill the screen's width</ColonyHistory_Settings_FitWidth>
+  <ColonyHistory_Settings_FitWidthTip>Make the chronicle tab as wide as the screen.</ColonyHistory_Settings_FitWidthTip>
+  <ColonyHistory_Settings_Width>Window width: {0}</ColonyHistory_Settings_Width>
+  <ColonyHistory_Settings_WidthTip>The width of the chronicle tab, as a share of its usual width.</ColonyHistory_Settings_WidthTip>
+  <ColonyHistory_Settings_FitHeight>Fill the screen's height</ColonyHistory_Settings_FitHeight>
+  <ColonyHistory_Settings_FitHeightTip>Make the chronicle tab as tall as the screen.</ColonyHistory_Settings_FitHeightTip>
+  <ColonyHistory_Settings_Height>Window height: {0}</ColonyHistory_Settings_Height>
+  <ColonyHistory_Settings_HeightTip>The height of the chronicle tab, as a share of its usual height.</ColonyHistory_Settings_HeightTip>
   <ColonyHistory_Settings_Endings>Ending screens</ColonyHistory_Settings_Endings>
   <ColonyHistory_Settings_EndingsBoth>Game over and victory</ColonyHistory_Settings_EndingsBoth>
   <ColonyHistory_Settings_EndingsGameOver>Game over only</ColonyHistory_Settings_EndingsGameOver>

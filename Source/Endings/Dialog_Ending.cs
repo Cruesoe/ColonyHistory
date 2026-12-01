@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using ColonyHistory.Views;
 using HarmonyLib;
 using RimWorld;
-using UIRethemed.Core;
 using UnityEngine;
 using Verse;
 
@@ -38,7 +37,8 @@ public class Dialog_Ending : Window
     private readonly TimelineList timeline = new(inPlay: false);
     private readonly List<EndingButton> buttons = new();
     private readonly string[] pageLabels;
-    private readonly Texture[] pageIcons;
+    private readonly string[] pageIconNames = { "book-open", "users", "list" };
+    private readonly Texture[] pageIcons = new Texture[3];
     private readonly string[] pageTips;
     private readonly Func<string>[] statTips;
     private readonly string scoreText;
@@ -78,7 +78,6 @@ public class Dialog_Ending : Window
         silenceAmbientSound = false;
         ignoreScreenFader = true;
         pageLabels = new string[] { "ColonyHistory_Page_Story".Translate(), "ColonyHistory_Page_Colonists".Translate(snapshot.colonists.Count), "ColonyHistory_Page_Timeline".Translate() };
-        pageIcons = new Texture[] { HistoryLooks.StoryTex, HistoryLooks.ColonistsTex, HistoryLooks.TimelineTex };
         pageTips = new string[] { "ColonyHistory_Page_StoryTip".Translate(), "ColonyHistory_Page_ColonistsTip".Translate(), "ColonyHistory_Page_TimelineTip".Translate() };
         statTips = new Func<string>[snapshot.stats.Count];
         for (int i = 0; i < snapshot.stats.Count; i++)
@@ -103,7 +102,9 @@ public class Dialog_Ending : Window
 
     private bool FadeFinished => ContentAlpha >= 0.999f;
 
-    private float Age => ThemeMotion.On ? Mathf.Max(0f, Since - FadeToBlackSeconds - BlackHoldSeconds) : float.MaxValue;
+    private static Skin S => Skin.Current;
+
+    private float Age => S.Animates ? Mathf.Max(0f, Since - FadeToBlackSeconds - BlackHoldSeconds) : float.MaxValue;
 
     public void UpdateLetter(ChoiceLetter? next)
     {
@@ -144,23 +145,37 @@ public class Dialog_Ending : Window
         Widgets.DrawBoxSolid(inRect, new Color(0f, 0f, 0f, OverlayAlpha));
         if (ContentAlpha <= 0.001f)
             return;
-        if (Broken || Failsafe.Failed(Part))
+        if (Broken)
         {
             FallBack();
             return;
         }
+        if (S.Failed(Part))
+            Skin.FallBack(null);
         inner = inRect;
-        Theme.Opacity = ContentAlpha;
+        Skin fading = S;
+        bool faded = fading.Fade(ContentAlpha);
         try
         {
-            Failsafe.Run(Part, draw);
+            if (!S.Run(Part, draw))
+                Skin.FallBack(null);
+        }
+        catch (Exception ex) when (Skin.Themed)
+        {
+            Skin.FallBack(ex);
+        }
+        catch (Exception ex)
+        {
+            Log.Error("[Colony History] The ending screen failed; the game's own letter or credits take over: " + ex);
+            FallBack();
+            return;
         }
         finally
         {
-            Theme.Opacity = 1f;
-            Theme.CloseScrolls();
-            Theme.Reset();
+            fading.Fade(1f);
         }
+        if (!faded && ContentAlpha < 1f)
+            Widgets.DrawBoxSolid(inRect, new Color(0f, 0f, 0f, 1f - ContentAlpha));
     }
 
     // If the screen breaks, the game's own letter or credits take over
@@ -179,12 +194,12 @@ public class Dialog_Ending : Window
         float width = Mathf.Min(MaxWidth, inner.width - 80f);
         float height = Mathf.Min(MaxHeight, inner.height - 80f);
         Rect panel = new(Mathf.Round((inner.width - width) / 2f), Mathf.Round((inner.height - height) / 2f), width, height);
-        Rounded.WindowBackground(panel, Corners.All, ContentAlpha);
+        S.WindowBackground(panel, true, ContentAlpha);
         Rect title = new(panel.x, panel.y, panel.width, TitleHeight);
-        Rect room = CoreWidgets.TitleBar(title, snapshot.victory ? HistoryLooks.ScoreTex : HistoryLooks.LostTex, snapshot.heading, Age, null);
-        Theme.LabelTruncated(new Rect(room.x + 16f, room.y, room.width - 26f, room.height), snapshot.colonyName, TextAnchor.MiddleRight, Theme.TextDim, GameFont.Medium);
+        Rect room = S.TitleBar(title, snapshot.victory ? HistoryLooks.ScoreTex : HistoryLooks.LostTex, snapshot.heading, Age, null);
+        S.LabelTruncated(new Rect(room.x + 16f, room.y, room.width - 26f, room.height), snapshot.colonyName, TextAnchor.MiddleRight, S.TextDim, GameFont.Medium);
         Rect body = new(panel.x + Pad, title.yMax + Pad, panel.width - Pad * 2f, panel.yMax - title.yMax - Pad * 2f);
-        Rect footer = CoreWidgets.Footer(body, out Rect rest);
+        Rect footer = S.Footer(body, out Rect rest);
         Summary(new Rect(rest.x, rest.y, SummaryWidth, rest.height));
         Pages(new Rect(rest.x + SummaryWidth + Pad, rest.y, rest.width - SummaryWidth - Pad, rest.height));
         Buttons(footer);
@@ -192,33 +207,33 @@ public class Dialog_Ending : Window
 
     private void Summary(Rect rect)
     {
-        Rect body = CoreWidgets.Panel(rect, snapshot.colonyName, HistoryLooks.StatsTex);
-        Rect view = Theme.BeginScroll(body, ref summaryScroll, summaryHeight);
+        Rect body = S.Panel(rect, snapshot.colonyName, HistoryLooks.StatsTex);
+        Rect view = S.BeginScroll(body, ref summaryScroll, summaryHeight);
         float y = 0f;
         float width = view.width;
         if (!snapshot.subtitle.NullOrEmpty())
         {
-            CoreWidgets.Wrapped(ref y, 0f, width, snapshot.subtitle, Theme.TextBright);
+            S.Wrapped(ref y, 0f, width, snapshot.subtitle, S.TextBright);
             y += 6f;
         }
-        CoreWidgets.Wrapped(ref y, 0f, width, snapshot.lasted, Theme.TextDim);
+        S.Wrapped(ref y, 0f, width, snapshot.lasted, S.TextDim);
         y += 10f;
         for (int i = 0; i < snapshot.stats.Count; i++)
         {
             EndingStat stat = snapshot.stats[i];
-            Theme.StatLine(ref y, 0f, width, stat.icon, stat.label, stat.value, tooltip: statTips[i]);
+            S.StatLine(ref y, 0f, width, stat.icon, stat.label, stat.value, tooltip: statTips[i]);
         }
         if (snapshot.score != null)
         {
             y += 10f;
-            CoreWidgets.Section(ref y, 0f, width, scoreTitle);
-            Theme.Label(new Rect(0f, y, width, 40f), scoreText, TextAnchor.MiddleCenter, Theme.TextYellow, GameFont.Medium);
+            S.Section(ref y, 0f, width, scoreTitle);
+            S.Label(new Rect(0f, y, width, 40f), scoreText, TextAnchor.MiddleCenter, S.TextYellow, GameFont.Medium);
             y += 44f;
             for (int i = 0; i < scoreLines.Count; i++)
-                Theme.StatLine(ref y, 0f, width, null, scoreLines[i].label, scoreLines[i].value, scoreLines[i].color);
+                S.StatLine(ref y, 0f, width, null, scoreLines[i].label, scoreLines[i].value, scoreLines[i].color);
         }
         summaryHeight = y + 4f;
-        Theme.EndScroll();
+        S.EndScroll();
     }
 
     private string BuildScore(VictoryScore score)
@@ -226,9 +241,9 @@ public class Dialog_Ending : Window
         string Points(int points) => (points >= 0 ? "+" : "") + points.ToString("N0");
         string Factor(float factor) => "×" + factor.ToString("0.##");
         scoreLines.Add(("ColonyHistory_Score_Base".Translate(), Points(VictoryScore.BasePoints), Color.white));
-        scoreLines.Add(("ColonyHistory_Score_Speed".Translate(score.Years.ToString("0.#")), Points(score.speedPoints), Theme.TextGreen));
-        scoreLines.Add(("ColonyHistory_Score_Survivors".Translate(score.survivors), Points(score.survivorPoints), Theme.TextGreen));
-        scoreLines.Add(("ColonyHistory_Score_Deaths".Translate(score.deaths), Points(-score.deathPoints), score.deathPoints > 0 ? Theme.TextRed : Theme.TextDim));
+        scoreLines.Add(("ColonyHistory_Score_Speed".Translate(score.Years.ToString("0.#")), Points(score.speedPoints), S.TextGreen));
+        scoreLines.Add(("ColonyHistory_Score_Survivors".Translate(score.survivors), Points(score.survivorPoints), S.TextGreen));
+        scoreLines.Add(("ColonyHistory_Score_Deaths".Translate(score.deaths), Points(-score.deathPoints), score.deathPoints > 0 ? S.TextRed : S.TextDim));
         scoreLines.Add(("ColonyHistory_Score_Difficulty".Translate(score.difficulty), Factor(score.difficultyFactor), Color.white));
         scoreLines.Add(("ColonyHistory_Score_Storyteller".Translate(score.storyteller), Factor(score.storytellerFactor), Color.white));
         if (score.permadeath)
@@ -238,8 +253,10 @@ public class Dialog_Ending : Window
 
     private void Pages(Rect rect)
     {
-        Rect tabs = new(rect.x, rect.y, rect.width, CoreWidgets.TabHeight);
-        int picked = CoreWidgets.PageTabs(tabs, pageLabels, pageIcons, pageTips, page);
+        Rect tabs = new(rect.x, rect.y, rect.width, S.TabHeight);
+        for (int i = 0; i < pageIcons.Length; i++)
+            pageIcons[i] = S.Icon(pageIconNames[i])!;
+        int picked = S.PageTabs(tabs, pageLabels, pageIcons, pageTips, page);
         if (picked >= 0)
             page = picked;
         Rect area = new(rect.x, tabs.yMax + 6f, rect.width, rect.yMax - tabs.yMax - 6f);
@@ -252,7 +269,7 @@ public class Dialog_Ending : Window
                 Colonists(area);
                 break;
             default:
-                Rect list = CoreWidgets.Panel(area, pageLabels[2], HistoryLooks.TimelineTex);
+                Rect list = S.Panel(area, pageLabels[2], HistoryLooks.TimelineTex);
                 timeline.Draw(list, snapshot.rows, emptyText);
                 break;
         }
@@ -260,19 +277,19 @@ public class Dialog_Ending : Window
 
     private void Story(Rect rect)
     {
-        Rect body = CoreWidgets.Panel(rect, pageLabels[0], HistoryLooks.StoryTex);
+        Rect body = S.Panel(rect, pageLabels[0], HistoryLooks.StoryTex);
         Rect band = new(body.x, body.y, body.width, EraBandHeight);
         EraBand(band);
         Rect list = new(body.x, band.yMax + 8f, body.width, body.yMax - band.yMax - 8f);
         if (snapshot.moments.Count == 0)
         {
-            CoreWidgets.Empty(list, noMoments);
+            S.Empty(list, noMoments);
             return;
         }
-        Rect view = Theme.BeginScroll(list, ref storyScroll, snapshot.moments.Count * MomentStep);
+        Rect view = S.BeginScroll(list, ref storyScroll, snapshot.moments.Count * MomentStep);
         for (int i = 0; i < snapshot.moments.Count; i++)
             Moment(new Rect(0f, i * MomentStep, view.width, MomentStep - 2f), snapshot.moments[i], i % 2 == 1);
-        Theme.EndScroll();
+        S.EndScroll();
     }
 
     private void EraBand(Rect rect)
@@ -287,11 +304,11 @@ public class Dialog_Ending : Window
             float share = total > 0 ? eras[i].Ticks / (float)total : 1f / eras.Count;
             float width = i == eras.Count - 1 ? rect.xMax - x : Mathf.Max(2f, Mathf.Round(rect.width * share));
             Rect segment = new(x, rect.y, width, rect.height);
-            Color color = Theme.TechColor(eras[i].level);
-            Rounded.Fill(segment.ContractedBy(1f), color);
+            Color color = S.TechColor(eras[i].level);
+            S.Fill(segment.ContractedBy(1f), color);
             if (width > 60f)
-                Theme.LabelTruncated(segment.ContractedBy(6f, 0f), eras[i].label, TextAnchor.MiddleCenter, CoreWidgets.TextOf(color));
-            CoreWidgets.Tip(segment, eras[i].label, snapshot.eraDays[i]);
+                S.LabelTruncated(segment.ContractedBy(6f, 0f), eras[i].label, TextAnchor.MiddleCenter, S.TextOn(color));
+            S.Tip(segment, eras[i].label, snapshot.eraDays[i]);
             x += width;
         }
     }
@@ -301,69 +318,69 @@ public class Dialog_Ending : Window
         HistoryEntry entry = moment.entry;
         EntryText text = EntryText.Of(entry);
         Color accent = HistoryLooks.Color(entry.category);
-        float hover = CoreWidgets.ListRow(rect, false, odd, accent);
+        float hover = S.ListRow(rect, false, odd, accent);
         float x = rect.x + 8f;
-        Theme.LabelTruncated(new Rect(x, rect.y, 140f, rect.height), moment.caption, TextAnchor.MiddleLeft, Theme.TextYellow);
+        S.LabelTruncated(new Rect(x, rect.y, 140f, rect.height), moment.caption, TextAnchor.MiddleLeft, S.TextYellow);
         x += 148f;
-        Theme.LabelTruncated(new Rect(x, rect.y, 150f, rect.height), text.date, TextAnchor.MiddleLeft, Theme.TextDim);
+        S.LabelTruncated(new Rect(x, rect.y, 150f, rect.height), text.date, TextAnchor.MiddleLeft, S.TextDim);
         x += 158f;
-        CoreWidgets.DrawIcon(new Rect(x, rect.y + (rect.height - 18f) / 2f, 18f, 18f), HistoryLooks.Icon(entry.category), text.tint ?? accent);
+        S.DrawIcon(new Rect(x, rect.y + (rect.height - 18f) / 2f, 18f, 18f), HistoryLooks.Icon(entry.category), text.tint ?? accent);
         x += 26f;
-        Theme.LabelTruncated(new Rect(x, rect.y, rect.xMax - x - 6f, rect.height), text.text, TextAnchor.MiddleLeft, Color.Lerp(Theme.TextBright, Color.white, hover));
-        CoreWidgets.Tip(rect, text.text, text.tipBody);
+        S.LabelTruncated(new Rect(x, rect.y, rect.xMax - x - 6f, rect.height), text.text, TextAnchor.MiddleLeft, Color.Lerp(S.TextBright, Color.white, hover));
+        S.Tip(rect, text.text, text.tipBody);
         if (Widgets.ButtonInvisible(rect))
         {
             HistoryEntry clicked = entry;
-            Failsafe.Later(() => EntryActions.Open(clicked, inPlay: false));
+            S.Later(() => EntryActions.Open(clicked, inPlay: false));
         }
     }
 
     private void Colonists(Rect rect)
     {
-        Rect body = CoreWidgets.Panel(rect, pageLabels[1], HistoryLooks.ColonistsTex);
+        Rect body = S.Panel(rect, pageLabels[1], HistoryLooks.ColonistsTex);
         List<EndingColonist> colonists = snapshot.colonists;
         if (colonists.Count == 0)
         {
-            CoreWidgets.Empty(body, noColonists);
+            S.Empty(body, noColonists);
             return;
         }
-        int perRow = Mathf.Max(1, Mathf.FloorToInt((body.width - Theme.ScrollBarRoom + 8f) / (CardWidth + 8f)));
+        int perRow = Mathf.Max(1, Mathf.FloorToInt((body.width - Skin.ScrollBarRoom + 8f) / (CardWidth + 8f)));
         int rows = Mathf.CeilToInt(colonists.Count / (float)perRow);
-        Rect view = Theme.BeginScroll(body, ref colonistScroll, rows * (CardHeight + 8f));
+        Rect view = S.BeginScroll(body, ref colonistScroll, rows * (CardHeight + 8f));
         for (int i = 0; i < colonists.Count; i++)
         {
             Rect card = new((i % perRow) * (CardWidth + 8f), (i / perRow) * (CardHeight + 8f), CardWidth, CardHeight);
             if (card.yMax >= colonistScroll.y && card.y <= colonistScroll.y + body.height)
                 Card(card, colonists[i]);
         }
-        Theme.EndScroll();
+        S.EndScroll();
     }
 
     private void Card(Rect rect, EndingColonist colonist)
     {
-        Color honor = colonist.Featured ? colonist.HonorColor : Theme.HighlightGray;
-        float hover = CoreWidgets.Card(rect, false, honor);
+        Color honor = colonist.Featured ? colonist.HonorColor : S.Gray;
+        float hover = S.Card(rect, honor);
         Rect slot = new(rect.x + (rect.width - PortraitSize) / 2f, rect.y + 8f, PortraitSize, PortraitSize);
         try
         {
-            CoreWidgets.Portrait(slot, colonist.pawn, colonist.dead ? Theme.HighlightRed : honor);
+            S.Portrait(slot, colonist.pawn, colonist.dead ? S.RedAccent : honor);
         }
         catch (Exception)
         {
             // A wiped pawn's portrait can fail to render; the card still shows their name
         }
         float y = slot.yMax + 4f;
-        Theme.LabelTruncated(new Rect(rect.x + 4f, y, rect.width - 8f, 22f), colonist.name, TextAnchor.MiddleCenter, Color.Lerp(Theme.TextBright, Color.white, hover));
+        S.LabelTruncated(new Rect(rect.x + 4f, y, rect.width - 8f, 22f), colonist.name, TextAnchor.MiddleCenter, Color.Lerp(S.TextBright, Color.white, hover));
         y += 22f;
-        Theme.LabelTruncated(new Rect(rect.x + 4f, y, rect.width - 8f, 20f), colonist.status, TextAnchor.MiddleCenter, colonist.dead ? Theme.TextRed : Theme.TextDim);
+        S.LabelTruncated(new Rect(rect.x + 4f, y, rect.width - 8f, 20f), colonist.status, TextAnchor.MiddleCenter, colonist.dead ? S.TextRed : S.TextDim);
         y += 20f;
         if (colonist.Featured)
-            Theme.LabelTruncated(new Rect(rect.x + 4f, y, rect.width - 8f, 20f), colonist.HonorLabel, TextAnchor.MiddleCenter, colonist.HonorColor);
-        CoreWidgets.Tip(rect, colonist.name, colonist.status);
+            S.LabelTruncated(new Rect(rect.x + 4f, y, rect.width - 8f, 20f), colonist.HonorLabel, TextAnchor.MiddleCenter, colonist.HonorColor);
+        S.Tip(rect, colonist.name, colonist.status);
         if (Widgets.ButtonInvisible(rect))
         {
             EndingColonist clicked = colonist;
-            Failsafe.Later(() => Find.WindowStack.Add(new Dialog_ColonistStory(ColonistStory.Build(clicked, snapshot.colonists, snapshot.eras))));
+            S.Later(() => Find.WindowStack.Add(new Dialog_ColonistStory(ColonistStory.Build(clicked, snapshot.colonists, snapshot.eras))));
         }
     }
 
@@ -384,10 +401,10 @@ public class Dialog_Ending : Window
             float width = ButtonWidth(button);
             Rect rect = new(x, footer.y, width, footer.height);
             bool enabled = button.enabled && FadeFinished;
-            if (CoreWidgets.Button(rect, button.label, button.icon, button.raised ? Theme.HighlightGreen : Theme.HighlightGray, enabled, button.tip, GameFont.Small, button.label, false, button.raised))
+            if (S.Button(rect, button.label, button.icon, button.raised ? S.Green : S.Gray, enabled, button.tip, button.label, false, button.raised))
             {
                 Action? action = button.action;
-                Failsafe.Later(() =>
+                S.Later(() =>
                 {
                     Close();
                     action?.Invoke();
@@ -397,7 +414,7 @@ public class Dialog_Ending : Window
         }
     }
 
-    private static float ButtonWidth(EndingButton button) => Mathf.Max(CoreWidgets.FooterButtonWidth, CoreWidgets.ButtonWidth(button.label, button.icon != null) + 16f);
+    private static float ButtonWidth(EndingButton button) => Mathf.Max(Skin.FooterButtonWidth, S.ButtonWidth(button.label, button.icon != null) + 16f);
 
     private void BuildButtons()
     {
