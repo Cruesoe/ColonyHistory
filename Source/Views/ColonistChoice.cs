@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
-using UIRethemed.Core;
 using Verse;
 
 namespace ColonyHistory.Views;

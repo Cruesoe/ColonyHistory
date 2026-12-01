@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using ColonyHistory.Views;
 using HarmonyLib;
 using RimWorld;
-using UIRethemed.Core;
 using UnityEngine;
 using Verse;
 

@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
-using UIRethemed.Core;
 using Verse;
 
 namespace ColonyHistory.Views;
@@ -13,10 +12,11 @@ public static class HistoryView
     public static readonly List<TimelineRow> rows = new();
     public static readonly int[] shownCounts = new int[HistoryLooks.Categories.Length];
     public static readonly int[] totals = new int[HistoryLooks.Categories.Length];
+    public static readonly string[] totalTexts = Zeros();
     public static readonly List<EraSpan> eras = new();
     public static readonly List<string> eraDays = new();
     public static readonly List<ColonistChoice> colonists = new();
-    public static readonly List<SummaryStat> stats = new();
+    public static readonly List<Stat> stats = new();
     public static int version;
     public static int shownCount;
 
@@ -26,6 +26,14 @@ public static class HistoryView
     private static bool dirty = true;
 
     public static void SetDirty() => dirty = true;
+
+    private static string[] Zeros()
+    {
+        string[] texts = new string[HistoryLooks.Categories.Length];
+        for (int i = 0; i < texts.Length; i++)
+            texts[i] = "0";
+        return texts;
+    }
 
     public static void Clear()
     {
@@ -96,6 +104,8 @@ public static class HistoryView
                     choice.count++;
             }
         }
+        for (int i = 0; i < totals.Length; i++)
+            totalTexts[i] = totals[i].ToString();
         colonists.Clear();
         colonists.AddRange(byId.Values.OrderBy(c => c.name));
         string? eraLabel = filter.era?.label;
@@ -111,7 +121,7 @@ public static class HistoryView
     private static void RebuildStats()
     {
         stats.Clear();
-        stats.Add(new SummaryStat(HistoryLooks.TitleTex, shownCount, Theme.HighlightGray, "ColonyHistory_Stat_Entries".Translate(), "ColonyHistory_Stat_EntriesTip".Translate()));
+        stats.Add(new Stat("scroll", shownCount, Skin.Current.Gray, "ColonyHistory_Stat_Entries".Translate(), "ColonyHistory_Stat_EntriesTip".Translate()));
         AddStat(HistoryCategory.Arrival);
         AddStat(HistoryCategory.Death);
         AddStat(HistoryCategory.Raid);
@@ -121,6 +131,6 @@ public static class HistoryView
     private static void AddStat(HistoryCategory category)
     {
         int count = shownCounts[(int)category];
-        stats.Add(new SummaryStat(HistoryLooks.Icon(category), count, HistoryLooks.Color(category), HistoryLooks.Label(category), HistoryLooks.Tip(category)));
+        stats.Add(new Stat(HistoryLooks.IconNames[(int)category], count, HistoryLooks.Color(category), HistoryLooks.Label(category), HistoryLooks.Tip(category)));
     }
 }

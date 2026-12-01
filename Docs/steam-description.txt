@@ -1,4 +1,4 @@
-Keeps a dated record of everything that happens to your colony, from its founding to its end, and tells its story when the game ends, in the look of the UI Rethemed mods.
+Keeps a dated record of everything that happens to your colony, from its founding to its end, and tells its story when the game ends. It looks like the game's own windows, and takes on the look of the UI Rethemed mods when [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3832843406]UI Rethemed - Core[/url] is active.
 
 The record holds every letter and message, finished research, eras reached, deaths, colonists joining and leaving, marriages, engagements and bonds, settlements founded or abandoned, enemy raids with their strength, and wealth and population milestones. Unlike the vanilla History tab, nothing is ever dropped.
 
@@ -17,6 +17,6 @@ The record holds every letter and message, finished research, eras reached, deat
 [*]The credits are a button on the victory screen. Either screen can be turned off in the mod settings.
 [/list]
 
-Needs UI Rethemed - Core. Replaces Colony Epitaph.
+Replaces Colony Epitaph.
 
 Safe to add to an existing save: on its first load it fills in what the save still holds, marked as reconstructed.

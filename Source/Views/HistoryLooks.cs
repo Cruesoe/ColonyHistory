@@ -1,5 +1,4 @@
 using System;
-using UIRethemed.Core;
 using UnityEngine;
 using Verse;
 
@@ -12,37 +11,37 @@ public static class HistoryLooks
 
     public static readonly HistoryCategory[] Categories = (HistoryCategory[])Enum.GetValues(typeof(HistoryCategory));
 
-    public static readonly Texture2D TitleTex = CoreWidgets.Icon("scroll");
-    public static readonly Texture2D FiltersTex = CoreWidgets.Icon("funnel");
-    public static readonly Texture2D ColonistsTex = CoreWidgets.Icon("users");
-    public static readonly Texture2D ErasTex = CoreWidgets.Icon("hourglass-medium");
-    public static readonly Texture2D StoryTex = CoreWidgets.Icon("book-open");
-    public static readonly Texture2D StatsTex = CoreWidgets.Icon("chart-bar");
-    public static readonly Texture2D TimelineTex = CoreWidgets.Icon("list");
-    public static readonly Texture2D ScoreTex = CoreWidgets.Icon("trophy");
-    public static readonly Texture2D CreditsTex = CoreWidgets.Icon("music-notes");
-    public static readonly Texture2D PlayTex = CoreWidgets.Icon("play");
-    public static readonly Texture2D MainMenuTex = CoreWidgets.Icon("sign-in");
-    public static readonly Texture2D LostTex = CoreWidgets.Icon("flag");
-    public static readonly Texture2D ReconstructedTex = CoreWidgets.Icon("clock");
-    public static readonly Texture2D JumpTex = CoreWidgets.Icon("arrow-square-out");
-    public static readonly Texture2D WealthTex = CoreWidgets.Icon("coins");
-    public static readonly Texture2D CalendarTex = CoreWidgets.Icon("calendar");
+    public static Texture2D? TitleTex => Skin.Current.Icon("scroll");
+    public static Texture2D? FiltersTex => Skin.Current.Icon("funnel");
+    public static Texture2D? ColonistsTex => Skin.Current.Icon("users");
+    public static Texture2D? ErasTex => Skin.Current.Icon("hourglass-medium");
+    public static Texture2D? StoryTex => Skin.Current.Icon("book-open");
+    public static Texture2D? StatsTex => Skin.Current.Icon("chart-bar");
+    public static Texture2D? TimelineTex => Skin.Current.Icon("list");
+    public static Texture2D? ScoreTex => Skin.Current.Icon("trophy");
+    public static Texture2D? CreditsTex => Skin.Current.Icon("music-notes");
+    public static Texture2D? PlayTex => Skin.Current.Icon("play");
+    public static Texture2D? MainMenuTex => Skin.Current.Icon("sign-in");
+    public static Texture2D? LostTex => Skin.Current.Icon("flag");
+    public static Texture2D? ReconstructedTex => Skin.Current.Icon("clock");
+    public static Texture2D? JumpTex => Skin.Current.Icon("arrow-square-out");
+    public static Texture2D? WealthTex => Skin.Current.Icon("coins");
+    public static Texture2D? CalendarTex => Skin.Current.Icon("calendar");
 
-    private static readonly Texture2D[] icons =
+    public static readonly string[] IconNames =
     {
-        CoreWidgets.Icon("envelope"),
-        CoreWidgets.Icon("chat-text"),
-        CoreWidgets.Icon("flask"),
-        CoreWidgets.Icon("hourglass"),
-        CoreWidgets.Icon("skull"),
-        CoreWidgets.Icon("user-plus"),
-        CoreWidgets.Icon("user-minus"),
-        CoreWidgets.Icon("heart"),
-        CoreWidgets.Icon("house"),
-        CoreWidgets.Icon("sword"),
-        CoreWidgets.Icon("medal"),
-        CoreWidgets.Icon("flag-banner"),
+        "envelope",
+        "chat-text",
+        "flask",
+        "hourglass",
+        "skull",
+        "user-plus",
+        "user-minus",
+        "heart",
+        "house",
+        "sword",
+        "medal",
+        "flag-banner",
     };
 
     private static readonly string[] labels = new string[Categories.Length];
@@ -59,11 +58,13 @@ public static class HistoryLooks
         }
     }
 
-    public static Texture2D Icon(HistoryCategory category) => icons[(int)category];
+    public static Texture2D? Icon(HistoryCategory category) => Skin.Current.Icon(IconNames[(int)category]);
 
     public static string Label(HistoryCategory category) => labels[(int)category];
 
     public static string Tip(HistoryCategory category) => tips[(int)category];
 
-    public static Color Color(HistoryCategory category) => Theme.ModColor(PackageId, keys[(int)category]);
+    public static string Key(HistoryCategory category) => keys[(int)category];
+
+    public static Color Color(HistoryCategory category) => Skin.Current.CategoryColor(category);
 }

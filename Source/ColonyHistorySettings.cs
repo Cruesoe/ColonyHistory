@@ -1,11 +1,10 @@
-using UIRethemed.Core;
 using Verse;
 
 namespace ColonyHistory;
 
 public class ColonyHistorySettings : ModSettings
 {
-    public readonly TabSize size = new(new FloatRange(0.7f, 1.3f), new FloatRange(0.8f, 1.2f), true, true);
+    public readonly WindowSize size = new(new FloatRange(0.7f, 1.3f), new FloatRange(0.8f, 1.2f), true);
     public bool gameOverScreen = true;
     public bool victoryScreen = true;
 
