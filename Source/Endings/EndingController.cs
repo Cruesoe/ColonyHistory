@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
 using Verse;
@@ -105,9 +106,30 @@ public static class EndingController
     public static void Preview(bool victory)
     {
         EndingSnapshot snapshot = victory
-            ? EndingSnapshot.Won(EndingKind.Victory, null, preview: true)
+            ? EndingSnapshot.Won(PreviewVictory(), null, preview: true)
             : EndingSnapshot.GameOver(null, preview: true);
         Open(snapshot, null, null);
+    }
+
+    // A random ending from those the active DLCs allow
+    private static string PreviewVictory()
+    {
+        List<string> kinds = new() { EndingKind.Ship };
+        if (ModsConfig.RoyaltyActive)
+            kinds.Add(EndingKind.RoyalAscent);
+        if (ModsConfig.IdeologyActive)
+            kinds.Add(EndingKind.Archonexus);
+        if (ModsConfig.AnomalyActive)
+        {
+            kinds.Add(EndingKind.VoidEmbraced);
+            kinds.Add(EndingKind.VoidDisrupted);
+        }
+        if (ModsConfig.OdysseyActive)
+        {
+            kinds.Add(EndingKind.CerebrexScavenged);
+            kinds.Add(EndingKind.CerebrexDestroyed);
+        }
+        return kinds.RandomElement();
     }
 
     private static void Open(EndingSnapshot snapshot, ChoiceLetter? letter, PendingCredits? credits)
