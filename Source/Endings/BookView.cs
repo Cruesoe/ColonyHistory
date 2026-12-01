@@ -338,7 +338,10 @@ public class BookView
         Rect slot = new(rect.x + (rect.width - PortraitSize) / 2f, rect.y + 6f, PortraitSize, PortraitSize);
         try
         {
-            S.Portrait(slot, colonist.pawn, colonist.dead ? BookInk.InkRed : colonist.Featured ? colonist.HonorColor : BookInk.InkDim);
+            if (colonist.dead)
+                S.DeadPortrait(slot, colonist.pawn, BookInk.InkRed);
+            else
+                S.Portrait(slot, colonist.pawn, colonist.Featured ? colonist.HonorColor : BookInk.InkDim);
         }
         catch (Exception)
         {

@@ -12,6 +12,10 @@ namespace ColonyHistoryUIRethemed;
 [StaticConstructorOnStartup]
 public class CoreSkin : Skin
 {
+    // Core's own portrait framing
+    private static readonly Vector3 CorePortraitOffset = new(0f, 0f, 0.3f);
+    private const float CorePortraitZoom = 1.28205f;
+
     // Session lifetime: Phosphor icons by name, loaded on first use
     private readonly Dictionary<string, Texture2D?> icons = new();
     private readonly List<SummaryStat> summary = new();
@@ -145,6 +149,13 @@ public class CoreSkin : Skin
     public override float Card(Rect rect, Color accent) => CoreWidgets.Card(rect, false, accent);
 
     public override void Portrait(Rect slot, Pawn pawn, Color color) => CoreWidgets.Portrait(slot, pawn, color);
+
+    // Core's slot with no pawn draws only its back and outline; the framing matches its own portraits
+    public override void DeadPortrait(Rect slot, Pawn pawn, Color color)
+    {
+        CoreWidgets.Portrait(slot, null!, color, float.MaxValue, CorePortraitOffset, CorePortraitZoom);
+        GrayPortrait.Draw(slot.ContractedBy(2f), pawn, CorePortraitOffset, CorePortraitZoom);
+    }
 
     public override void DrawIcon(Rect rect, Texture? icon, Color color) => CoreWidgets.DrawIcon(rect, icon, color);
 
