@@ -21,6 +21,7 @@ public class BookView
     private const float TurnSeconds = 0.35f;
     private const float TurnSlide = 18f;
     private const float PortraitSize = 100f;
+    private const float IdeoIconSize = 64f;
     private const float StatWidth = 380f;
 
     private readonly EndingSnapshot snapshot;
@@ -31,6 +32,7 @@ public class BookView
     private readonly string wealthTitle = "ColonyHistory_Book_FinalWealth".Translate();
     private readonly string rosterTitle = "ColonyHistory_Book_RosterPage".Translate();
     private readonly string diedLabel = "ColonyHistory_Status_Died".Translate();
+    private readonly string ideoTitle = "ColonyHistory_Book_Ideoligion".Translate();
     private readonly string endText = "ColonyHistory_Book_End".Translate();
     private readonly string quietYear = "ColonyHistory_Book_Quiet".Translate();
     private readonly Func<string>[] statTips;
@@ -209,6 +211,21 @@ public class BookView
         BookInk.Label(new Rect(body.x, y, body.width, 30f), wealthTitle, TextAnchor.MiddleCenter, BookInk.InkGold, GameFont.Medium);
         y += 30f;
         BookInk.Big(new Rect(body.x, y, body.width, 56f), snapshot.finalWealth, 2f, BookInk.InkGold);
+        if (snapshot.ideoName.NullOrEmpty())
+            return;
+        y += 84f;
+        BookInk.Label(new Rect(body.x, y, body.width, 30f), ideoTitle, TextAnchor.MiddleCenter, BookInk.InkGold, GameFont.Medium);
+        y += 34f;
+        if (snapshot.ideoIcon != null)
+        {
+            GUI.color = snapshot.ideoColor;
+            GUI.DrawTexture(new Rect(body.center.x - IdeoIconSize / 2f, y, IdeoIconSize, IdeoIconSize), snapshot.ideoIcon);
+            GUI.color = Color.white;
+            y += IdeoIconSize + 6f;
+        }
+        BookInk.LabelTruncated(new Rect(body.x, y, body.width, 32f), snapshot.ideoName, TextAnchor.MiddleCenter, BookInk.Ink, GameFont.Medium);
+        y += 32f;
+        BookInk.Wrapped(new Rect(body.x + 20f, y, body.width - 40f, 48f), snapshot.ideoMemes, TextAnchor.UpperCenter, BookInk.InkDim);
     }
 
     private void ColonyPage(Rect body, bool live)

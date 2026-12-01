@@ -21,6 +21,10 @@ public class EndingSnapshot
     public string span = "";
     public int tick;
     public string finalWealth = "";
+    public string ideoName = "";
+    public string ideoMemes = "";
+    public Texture2D? ideoIcon;
+    public Color ideoColor = Color.white;
     public readonly List<EndingStat> stats = new();
     public List<EraSpan> eras = new();
     public readonly List<string> eraDays = new();
@@ -74,7 +78,19 @@ public class EndingSnapshot
         int first = years.Count > 0 ? years[0].year : HistoryDates.Year(tick);
         int last = HistoryDates.Year(tick);
         span = first == last ? last.ToString() : first + " – " + last;
+        AddIdeo();
         return this;
+    }
+
+    private void AddIdeo()
+    {
+        Ideo? ideo = ModsConfig.IdeologyActive ? Faction.OfPlayerSilentFail?.ideos?.PrimaryIdeo : null;
+        if (ideo == null)
+            return;
+        ideoName = ideo.name ?? "";
+        ideoIcon = ideo.Icon;
+        ideoColor = ideo.Color;
+        ideoMemes = string.Join(" · ", ideo.memes.Select(meme => meme.LabelCap.ToString()));
     }
 
     private void AddStats(List<HistoryEntry> entries, ColonyHistoryRecord? record)
