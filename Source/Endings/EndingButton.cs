@@ -16,4 +16,5 @@ public class EndingButton
     public string? tip;
     public bool raised;
     public Action? action;
+    public bool keepOpen;
 }

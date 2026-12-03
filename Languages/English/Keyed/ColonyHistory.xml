@@ -115,6 +115,10 @@
   <ColonyHistory_Stat_ClickTip>Click to see the list.</ColonyHistory_Stat_ClickTip>
   <ColonyHistory_Stat_PeakColonistsList>At its largest: {0} colonists, {1}</ColonyHistory_Stat_PeakColonistsList>
   <ColonyHistory_Button_Credits>Watch the credits</ColonyHistory_Button_Credits>
+  <ColonyHistory_Button_Export>Export chronicle</ColonyHistory_Button_Export>
+  <ColonyHistory_Button_ExportTip>Save the whole chronicle as a web page you can open in any browser, keep or share, and open it.</ColonyHistory_Button_ExportTip>
+  <ColonyHistory_Export_Saved>Chronicle saved to {0}</ColonyHistory_Export_Saved>
+  <ColonyHistory_Export_Failed>The chronicle could not be saved. The log has the details.</ColonyHistory_Export_Failed>
   <ColonyHistory_Button_KeepPlaying>Keep playing</ColonyHistory_Button_KeepPlaying>
   <ColonyHistory_Card_GameOver>Game over</ColonyHistory_Card_GameOver>
   <ColonyHistory_Card_Victory>Victory</ColonyHistory_Card_Victory>
