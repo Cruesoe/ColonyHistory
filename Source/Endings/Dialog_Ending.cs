@@ -207,9 +207,11 @@ public class Dialog_Ending : Window
             if (S.Button(rect, button.label, button.icon, button.raised ? S.Green : S.Gray, enabled, button.tip, button.label, false, button.raised))
             {
                 Action? action = button.action;
+                bool keepOpen = button.keepOpen;
                 S.Later(() =>
                 {
-                    Close();
+                    if (!keepOpen)
+                        Close();
                     action?.Invoke();
                 });
             }
@@ -223,6 +225,13 @@ public class Dialog_Ending : Window
     {
         buttonsBuiltAt = Time.realtimeSinceStartup;
         buttons.Clear();
+        buttons.Add(new EndingButton
+        {
+            label = "ColonyHistory_Button_Export".Translate(),
+            tip = "ColonyHistory_Button_ExportTip".Translate(),
+            keepOpen = true,
+            action = () => ChronicleExport.Export(snapshot),
+        });
         if (snapshot.victory)
         {
             buttons.Add(new EndingButton
