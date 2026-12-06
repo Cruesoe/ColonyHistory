@@ -3,7 +3,7 @@
   <name>Colony History</name>
   <author>Cruesoe</author>
   <packageId>cruesoe.colonyhistory</packageId>
-  <modVersion IgnoreIfNoMatchingField="True">261201.2</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">261206</modVersion>
   <supportedVersions>
     <li>1.6</li>
     <li>1.7</li>
