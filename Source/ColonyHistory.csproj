@@ -4,7 +4,7 @@
     <RootNamespace>ColonyHistory</RootNamespace>
     <AssemblyName>ColonyHistory</AssemblyName>
     <Nullable>enable</Nullable>
-    <UnityModules>CoreModule;IMGUIModule;TextRenderingModule</UnityModules>
+    <UnityModules>CoreModule;IMGUIModule;TextRenderingModule;ImageConversionModule</UnityModules>
   </PropertyGroup>
 
   <ItemGroup>
