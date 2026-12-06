@@ -21,3 +21,6 @@ The record holds every letter and message, finished research, eras reached, deat
 Replaces Colony Epitaph.
 
 Safe to add to an existing save: on its first load it fills in what the save still holds, marked as reconstructed.
+
+[h2]Discord[/h2]
+Questions, bug reports and suggestions are welcome on [url=https://discord.gg/3Sfwq5C7np]Discord[/url].
