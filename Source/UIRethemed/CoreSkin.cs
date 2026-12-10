@@ -25,6 +25,7 @@ public class CoreSkin : Skin
     static CoreSkin()
     {
         Use(new CoreSkin());
+        SettingsWindow.UseTheme(ColonyHistoryMod.Instance);
     }
 
     public override Color TextBright => Theme.TextBright;
