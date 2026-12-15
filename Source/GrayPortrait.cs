@@ -5,6 +5,7 @@ using Verse;
 namespace ColonyHistory;
 
 // A dead colonist as they looked alive: standing, unrotted, in grayscale
+[StaticConstructorOnStartup]
 public static class GrayPortrait
 {
     private static readonly Color Tint = new(0.85f, 0.85f, 0.85f);
